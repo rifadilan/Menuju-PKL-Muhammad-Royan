@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menuju PKL - Royan</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0F1117;
+  --surface: #181B25;
+  --surface2: #1E2130;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #E8EAF0;
+  --muted: #6B7280;
+  --muted2: #9CA3AF;
+  --blue: #4F8EF7;
+  --blue-dim: rgba(79,142,247,0.12);
+  --blue-glow: rgba(79,142,247,0.25);
+  --green: #34D399;
+  --green-dim: rgba(52,211,153,0.12);
+  --amber: #FBBF24;
+  --amber-dim: rgba(251,191,36,0.12);
+  --red: #F87171;
+  --red-dim: rgba(248,113,113,0.12);
+  --purple: #A78BFA;
+  --purple-dim: rgba(167,139,250,0.12);
+  --accent: #4F8EF7;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 90px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: -200px; left: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(79,142,247,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* HEADER */
+.app-header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(15,17,23,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px 12px;
+}
+.app-title {
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--blue); opacity: 0.9;
+}
+.app-subtitle {
+  font-size: 22px; font-weight: 800;
+  color: var(--text); line-height: 1.3;
+  margin-top: 4px;
+}
+.header-meta {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 10px;
+}
+.countdown-badge {
+  background: var(--blue-dim);
+  border: 1px solid rgba(79,142,247,0.2);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 12px; font-weight: 600;
+  color: var(--blue);
+  font-family: 'DM Mono', monospace;
+}
+.date-badge {
+  font-size: 11px; color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+
+/* NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 480px;
+  background: rgba(15,17,23,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 200;
+  padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  padding: 6px 4px;
+  cursor: pointer;
+  border: none; background: transparent;
+  color: var(--muted); font-family: inherit;
+  transition: color 0.2s;
+}
+.nav-item.active { color: var(--blue); }
+.nav-icon { font-size: 20px; line-height: 1; }
+.nav-label { font-size: 10px; font-weight: 600; letter-spacing: 0.03em; }
+.nav-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--blue);
+  display: none;
+}
+.nav-item.active .nav-dot { display: block; }
+.nav-item.active .nav-icon { transform: translateY(-1px); }
+
+/* PAGES */
+.page { display: none; padding: 16px 16px 0; }
+.page.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 13px; font-weight: 700;
+  color: var(--muted2); text-transform: uppercase;
+  letter-spacing: 0.06em; margin-bottom: 12px;
+}
+
+/* SECTION LABELS */
+.section-label {
+  font-size: 11px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 8px 0 6px;
+}
+
+/* PROGRESS BARS */
+.progress-outer {
+  background: var(--surface2);
+  border-radius: 99px; height: 6px; overflow: hidden;
+}
+.progress-inner {
+  height: 100%; border-radius: 99px;
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* METRIC GRID */
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metric-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 12px;
+}
+.metric-label {
+  font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 4px;
+}
+.metric-val {
+  font-size: 20px; font-weight: 800;
+  font-family: 'DM Mono', monospace;
+  line-height: 1;
+}
+.metric-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+/* BADGES */
+.badge {
+  display: inline-flex; align-items: center;
+  border-radius: 99px; padding: 3px 10px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-blue { background: var(--blue-dim); color: var(--blue); }
+.badge-green { background: var(--green-dim); color: var(--green); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.badge-purple { background: var(--purple-dim); color: var(--purple); }
+
+/* ROWS */
+.row-item {
+  display: flex; align-items: flex-start;
+  gap: 12px; padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.row-item:last-child { border-bottom: none; }
+.row-icon {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.row-content { flex: 1; }
+.row-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.row-sub { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+
+/* HABIT TRACKER */
+.habit-days {
+  display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap;
+}
+.day-chip {
+  width: 30px; height: 30px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer; transition: all 0.15s;
+  user-select: none;
+}
+.day-chip.done {
+  background: var(--green-dim);
+  border-color: rgba(52,211,153,0.3);
+  color: var(--green);
+}
+.day-chip.done::after { content: '✓'; }
+
+/* SKINCARE STEPS */
+.step-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0; margin-top: 2px;
+}
+
+/* TIMELINE */
+.tl-item { display: flex; gap: 14px; padding: 12px 0; }
+
+/* FINANCE TABLE */
+.fin-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.fin-row:last-child { border-bottom: none; }
+.fin-label { color: var(--muted2); }
+.fin-val { font-weight: 700; font-family: 'DM Mono', monospace; }
+
+/* SKILL ROADMAP */
+.skill-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.skill-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+.skill-card.done::before { background: var(--green); }
+.skill-card.active::before { background: var(--blue); }
+.skill-card.upcoming::before { background: var(--border2); }
+.skill-week { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.skill-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.skill-desc { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+
+/* MOTIVASI */
+.quote-card {
+  background: linear-gradient(135deg, var(--blue-dim) 0%, var(--purple-dim) 100%);
+  border: 1px solid rgba(79,142,247,0.2);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.quote-text {
+  font-size: 15px; font-weight: 600; line-height: 1.6;
+  margin-bottom: 8px;
+}
+.quote-author { font-size: 12px; color: var(--muted2); }
+
+/* CHECKLIST */
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.check-item:last-child { border-bottom: none; }
+.check-box {
+  width: 20px; height: 20px; border-radius: 5px;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+  transition: all 0.15s;
+}
+.check-box.checked {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff; font-size: 11px;
+}
+.check-label { font-size: 13px; line-height: 1.5; }
+.check-item.checked .check-label { color: var(--muted); text-decoration: line-through; }
+
+/* LOG AKTIVITAS (BARU) */
+.log-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--border2); font-size: 12px; }
+.log-item:last-child { border-bottom: none; }
+.log-time { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; margin-top: 2px; flex-shrink: 0; width: 38px;}
+.log-msg { color: var(--text); line-height: 1.5; }
+
+/* SAVINGS PROGRESS */
+.savings-bar { position: relative; }
+.savings-milestones {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 4px;
+}
+
+/* INPUT & BUTTON */
+.inp {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text); font-family: inherit;
+  font-size: 14px; padding: 10px 14px;
+  width: 100%; outline: none;
+  transition: border-color 0.15s;
+}
+.inp:focus { border-color: var(--blue); }
+.inp::placeholder { color: var(--muted); }
+
+.btn {
+  background: var(--blue);
+  color: #fff; font-family: inherit;
+  font-size: 14px; font-weight: 700;
+  border: none; border-radius: var(--radius-sm);
+  padding: 12px 20px; cursor: pointer;
+  width: 100%; transition: opacity 0.15s, transform 0.1s;
+}
+.btn:active { opacity: 0.85; transform: scale(0.98); }
+.btn-ghost {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+}
+
+/* STARS */
+.stars { display: flex; gap: 4px; }
+.star { font-size: 18px; cursor: pointer; transition: transform 0.1s; }
+.star:hover { transform: scale(1.2); }
+
+/* NOTIF */
+.notif {
+  position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+  background: var(--green-dim);
+  border: 1px solid rgba(52,211,153,0.3);
+  border-radius: 99px;
+  padding: 8px 20px;
+  font-size: 13px; font-weight: 600; color: var(--green);
+  z-index: 999;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+  white-space: nowrap;
+}
+.notif.show { opacity: 1; }
+
+textarea.inp { resize: none; min-height: 100px; }
+
+/* PKL COUNTDOWN */
+.pkl-ring {
+  display: flex; justify-content: center; gap: 12px;
+  padding: 8px 0 12px;
+}
+.pkl-unit {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  min-width: 60px;
+}
+.pkl-num {
+  font-size: 28px; font-weight: 800;
+  font-family: 'DM Mono', monospace;
+  color: var(--blue); line-height: 1;
+}
+.pkl-lab { font-size: 10px; color: var(--muted); margin-top: 4px; font-weight: 600; text-transform: uppercase; }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(16px); }
+  to { opacity:1; transform: translateY(0); }
+}
+.page.active .card { animation: fadeUp 0.35s ease both; }
+.page.active .card:nth-child(2) { animation-delay: 0.05s; }
+.page.active .card:nth-child(3) { animation-delay: 0.10s; }
+.page.active .card:nth-child(4) { animation-delay: 0.15s; }
+.page.active .card:nth-child(5) { animation-delay: 0.20s; }
+</style>
+</head>
+<body>
+
+<div class="notif" id="notif"></div>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="app-title">Menuju PKL 🏗️</div>
+  <div class="app-subtitle">Selamat datang,<br><span style="color:var(--blue);">Muhammad Royan</span> 👋</div>
+  <div class="header-meta">
+    <div class="countdown-badge" id="hdr-days">-- hari lagi</div>
+    <div class="date-badge" id="hdr-date"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: BERANDA ===== -->
+<div class="page active" id="page-home">
+
+  <!-- PKL Countdown -->
+  <div class="card">
+    <div class="card-title">⏳ Hitung Mundur PKL</div>
+    <div class="pkl-ring" id="pkl-countdown"></div>
+    <div style="text-align:center; font-size:12px; color:var(--muted); margin-top:4px;">Target PKL: <span style="color:var(--amber); font-weight:700;">Juli 2026</span></div>
+  </div>
+
+  <!-- Habit hari ini -->
+  <div class="card">
+    <div class="card-title">✅ Habit Hari Ini</div>
+    <div id="daily-habits-home"></div>
+    <div style="margin-top:12px;">
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:6px;">
+        <span>Progress hari ini</span>
+        <span id="hab-pct">0%</span>
+      </div>
+      <div class="progress-outer">
+        <div class="progress-inner" id="hab-bar" style="background: var(--blue); width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ringkasan keuangan -->
+  <div class="card">
+    <div class="card-title">💰 Keuangan Bulan Ini</div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Pemasukan</div>
+        <div class="metric-val" style="color:var(--green)">670rb</div>
+        <div class="metric-sub">Saku + tembaga</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Target Tabungan</div>
+        <div class="metric-val" style="color:var(--blue)">134rb</div>
+        <div class="metric-sub">20% dari income</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Total Ditabung</div>
+        <div class="metric-val" style="color:var(--amber)" id="total-saved">0rb</div>
+        <div class="metric-sub">Sejak mulai app</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Target PKL</div>
+        <div class="metric-val" style="color:var(--purple)">2,4jt</div>
+        <div class="metric-sub">Modal awal kerja</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quote motivasi -->
+  <div class="quote-card" id="daily-quote">
+    <div class="quote-text" id="q-text">"Mulai dari hal kecil, lakukan hari ini, ulangi besok."</div>
+    <div class="quote-author">— Prinsip Habit Building</div>
+  </div>
+
+  <!-- Skill progress -->
+  <div class="card">
+    <div class="card-title">📐 Skill Progress</div>
+    <div style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+        <span style="font-weight:600;">AutoCAD</span>
+        <span style="color:var(--muted); font-family:'DM Mono',monospace;" id="autocad-pct">30%</span>
+      </div>
+      <div class="progress-outer">
+        <div class="progress-inner" id="autocad-bar" style="background:var(--blue); width:30%"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+        <span style="font-weight:600;">SketchUp</span>
+        <span style="color:var(--muted); font-family:'DM Mono',monospace;" id="sketchup-pct">0%</span>
+      </div>
+      <div class="progress-outer">
+        <div class="progress-inner" id="sketchup-bar" style="background:var(--purple); width:0%"></div>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+        <span style="font-weight:600;">Gambar Tangan</span>
+        <span style="color:var(--muted); font-family:'DM Mono',monospace;" id="hand-pct">40%</span>
+      </div>
+      <div class="progress-outer">
+        <div class="progress-inner" id="hand-bar" style="background:var(--amber); width:40%"></div>
+      </div>
+    </div>
+    <p style="font-size:11px; color:var(--muted); margin-top:10px;">Update skill di halaman Skill ↗</p>
+  </div>
+
+</div>
+
+<!-- ===== PAGE: HABIT ===== -->
+<div class="page" id="page-habit">
+
+  <div class="section-label">Habit Harian — Minggu Ini</div>
+
+  <div class="card" id="habit-tracker-full"></div>
+
+  <div class="card">
+    <div class="card-title">🌅 Jadwal Ideal Harian</div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--green-dim); font-size:15px;">🌄</div>
+      <div class="row-content">
+        <div class="row-title">Pagi (sebelum sekolah)</div>
+        <div class="row-sub">Cuci muka → moisturizer → sunscreen. 5–10 menit saja.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--blue-dim); font-size:15px;">🏫</div>
+      <div class="row-content">
+        <div class="row-title">Di Sekolah</div>
+        <div class="row-sub">Catat materi arsitektur, foto referensi gambar teknik, aktif tanya guru.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--amber-dim); font-size:15px;">💻</div>
+      <div class="row-content">
+        <div class="row-title">Sore — Belajar Skill (45–60 menit)</div>
+        <div class="row-sub">1 topik per sesi. AutoCAD atau SketchUp atau referensi desain. Jangan semua sekaligus.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--purple-dim); font-size:15px;">📓</div>
+      <div class="row-content">
+        <div class="row-title">Malam — Catat Keuangan (5 menit)</div>
+        <div class="row-sub">Tulis pengeluaran, review hari. Konsisten lebih penting dari sempurna.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--green-dim); font-size:15px;">🌙</div>
+      <div class="row-content">
+        <div class="row-title">Malam — Skincare + Tidur 22.00–23.00</div>
+        <div class="row-sub">Cuci muka → toner → moisturizer → spot treatment. Tidur cukup = jerawat berkurang.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Checklist Persiapan PKL</div>
+    <div id="pkl-checklist"></div>
+  </div>
+
+</div>
+
+<!-- ===== PAGE: WAJAH ===== -->
+<div class="page" id="page-face">
+
+  <div class="section-label">Skincare untuk Jerawat Pubertas Sedang</div>
+
+  <div class="card">
+    <div class="card-title">☀️ Rutinitas Pagi</div>
+    <div class="row-item">
+      <div class="step-num" style="background:var(--blue-dim); color:var(--blue);">1</div>
+      <div class="row-content">
+        <div class="row-title">Cuci Muka — Sabun Mild/Gentle</div>
+        <div class="row-sub">Cetaphil, Wardah Acnederm, atau Hada Labo. Rp 30–60rb. <b style="color:var(--text)">Jangan sabun batang biasa</b> — terlalu keras, kulit malah produksi minyak lebih banyak.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="step-num" style="background:var(--blue-dim); color:var(--blue);">2</div>
+      <div class="row-content">
+        <div class="row-title">Moisturizer Ringan (Non-comedogenic)</div>
+        <div class="row-sub">Meski berminyak, moisturizer tetap wajib. Pilih yang ringan, label "non-comedogenic". Emina, Somethinc, atau Wardah.</div>
+      </div>
+    </div>
+    <div class="row-item" style="border:none; padding-bottom:0;">
+      <div class="step-num" style="background:var(--amber-dim); color:var(--amber);">3</div>
+      <div class="row-content">
+        <div class="row-title">Sunscreen — Wajib Kalau Keluar</div>
+        <div class="row-sub">UV = bekas jerawat makin gelap. Emina Sun Battle, Azarine, atau Skintific. Rp 40–80rb.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌙 Rutinitas Malam</div>
+    <div class="row-item">
+      <div class="step-num" style="background:var(--green-dim); color:var(--green);">1</div>
+      <div class="row-content">
+        <div class="row-title">Cuci Muka — Sabun yang Sama</div>
+        <div class="row-sub">Tidak perlu beda produk. Cuci setelah aktivitas, sebelum tidur.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="step-num" style="background:var(--green-dim); color:var(--green);">2</div>
+      <div class="row-content">
+        <div class="row-title">Toner Niacinamide / Centella</div>
+        <div class="row-sub">Bantu memudarkan red spot. Somethinc Niacinamide, Avoskin, atau Cosrx. Rp 50–100rb. Opsional tapi sangat membantu.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="step-num" style="background:var(--green-dim); color:var(--green);">3</div>
+      <div class="row-content">
+        <div class="row-title">Spot Treatment — Jerawat Aktif Saja</div>
+        <div class="row-sub">Oleskan hanya di titik jerawat. Benzoyl peroxide 2,5% atau salicylic acid 2%. Beli di apotek, Rp 20–40rb.</div>
+      </div>
+    </div>
+    <div class="row-item" style="border:none; padding-bottom:0;">
+      <div class="step-num" style="background:var(--green-dim); color:var(--green);">4</div>
+      <div class="row-content">
+        <div class="row-title">Moisturizer Malam</div>
+        <div class="row-sub">Kulit regenerasi saat tidur. Moisturizer malam lebih penting dari pagi.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ Aturan Penting</div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--red-dim);">🚫</div>
+      <div class="row-content">
+        <div class="row-title">Jangan Dipencet</div>
+        <div class="row-sub">Ini yang paling sulit tapi paling penting. Memperparah peradangan dan meninggalkan bekas permanen.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--blue-dim);">💧</div>
+      <div class="row-content">
+        <div class="row-title">Minum Air 6–8 Gelas/Hari</div>
+        <div class="row-sub">Kulit yang terhidrasi jauh lebih cepat sembuh.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--purple-dim);">😴</div>
+      <div class="row-content">
+        <div class="row-title">Tidur 7–8 Jam</div>
+        <div class="row-sub">Kortisol dari kurang tidur langsung bikin jerawat makin banyak. Tidur sebelum 23.00.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--amber-dim);">🛏️</div>
+      <div class="row-content">
+        <div class="row-title">Ganti Sarung Bantal 2x/Minggu</div>
+        <div class="row-sub">Minyak & bakteri menumpuk di kain dan kembali ke wajah tiap malam.</div>
+      </div>
+    </div>
+    <div class="row-item" style="border:none; padding-bottom:0;">
+      <div class="row-icon" style="background:var(--green-dim);">⏱️</div>
+      <div class="row-content">
+        <div class="row-title">Sabar — Minimal 4–6 Minggu</div>
+        <div class="row-sub">Skincare bukan obat instan. Jangan ganti produk tiap 2 minggu karena bosan. Konsistensi adalah kunci.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Tracker Progress Kulit</div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Nilai kondisi kulitmu hari ini (1 = parah, 5 = bersih)</p>
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+      <div class="stars" id="skin-stars">
+        <span class="star" data-v="1" onclick="rateSkin(1)">☆</span>
+        <span class="star" data-v="2" onclick="rateSkin(2)">☆</span>
+        <span class="star" data-v="3" onclick="rateSkin(3)">☆</span>
+        <span class="star" data-v="4" onclick="rateSkin(4)">☆</span>
+        <span class="star" data-v="5" onclick="rateSkin(5)">☆</span>
+      </div>
+      <span id="skin-val" style="font-size:12px; color:var(--muted);">Belum dinilai</span>
+    </div>
+    <div id="skin-history" style="font-size:12px; color:var(--muted);"></div>
+  </div>
+
+</div>
+
+<!-- ===== PAGE: SKILL ===== -->
+<div class="page" id="page-skill">
+
+  <div class="section-label">Roadmap Skill — 7 Minggu Menuju PKL</div>
+
+  <div class="card">
+    <div class="skill-card active">
+      <div class="skill-week">Minggu 1–2 · 18 Mei – 1 Jun</div>
+      <div class="skill-title">💪 Kuatkan AutoCAD Dasar</div>
+      <div class="skill-desc">Fokus: denah, tampak depan/samping, potongan. Latih gambar rumah tipe 36 dari nol.<br><br>Tutorial gratis: YouTube "AutoCAD untuk pemula" atau "Desain Arsitektur ID".<br><br><b style="color:var(--text)">Target:</b> bisa bikin gambar kerja rumah sederhana sendiri.</div>
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="badge badge-blue">AutoCAD</span>
+        <span class="badge badge-green">Aktif sekarang</span>
+      </div>
+    </div>
+
+    <div class="skill-card upcoming">
+      <div class="skill-week">Minggu 3–4 · 2 Jun – 15 Jun</div>
+      <div class="skill-title">🏗️ Belajar SketchUp Free (Web)</div>
+      <div class="skill-desc">SketchUp Free bisa dipakai di browser, tidak perlu install. Buat massa bangunan 3D dari denah yang sudah dibuat di AutoCAD.<br><br><b style="color:var(--text)">Target:</b> bisa buat model 3D rumah sederhana.</div>
+      <div style="margin-top:10px;">
+        <span class="badge badge-purple">SketchUp</span>
+      </div>
+    </div>
+
+    <div class="skill-card upcoming">
+      <div class="skill-week">Minggu 5–6 · 16 Jun – 29 Jun</div>
+      <div class="skill-title">📁 Bangun Portofolio Pertama</div>
+      <div class="skill-desc">Kumpulkan semua hasil kerja: gambar tangan terbaik, file AutoCAD, model SketchUp. Foto dengan pencahayaan bagus. Simpan di Google Drive, buat folder rapi.<br><br><b style="color:var(--text)">Target:</b> punya 3–5 karya yang bisa ditunjukkan saat PKL.</div>
+      <div style="margin-top:10px;">
+        <span class="badge badge-amber">Portofolio</span>
+      </div>
+    </div>
+
+    <div class="skill-card upcoming">
+      <div class="skill-week">Minggu 7 · 30 Jun – Juli 2026</div>
+      <div class="skill-title">🔍 Riset & Siap PKL</div>
+      <div class="skill-desc">Cari kontraktor, konsultan, atau kantor arsitektur di sekitarmu. Siapkan CV sederhana. Portofolio sudah siap dibawa.<br><br><b style="color:var(--text)">Target:</b> tahu di mana mau PKL dan apa yang ingin dipelajari.</div>
+      <div style="margin-top:10px;">
+        <span class="badge badge-red">PKL Siap</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 Update Level Skill Kamu</div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;">AutoCAD — geser sesuai kemampuan</label>
+      <input type="range" min="0" max="100" value="30" id="sl-autocad"
+        style="width:100%; accent-color:var(--blue);"
+        oninput="document.getElementById('lbl-autocad').textContent=this.value+'%'; document.getElementById('autocad-pct').textContent=this.value+'%'; document.getElementById('autocad-bar').style.width=this.value+'%';"
+        onchange="updateSkill('autocad', this.value)">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:2px;">
+        <span>Pemula</span><span id="lbl-autocad" style="color:var(--blue); font-weight:700; font-family:'DM Mono',monospace;">30%</span><span>Mahir</span>
+      </div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;">SketchUp</label>
+      <input type="range" min="0" max="100" value="0" id="sl-sketchup"
+        style="width:100%; accent-color:var(--purple);"
+        oninput="document.getElementById('lbl-sketchup').textContent=this.value+'%'; document.getElementById('sketchup-pct').textContent=this.value+'%'; document.getElementById('sketchup-bar').style.width=this.value+'%';"
+        onchange="updateSkill('sketchup', this.value)">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:2px;">
+        <span>Pemula</span><span id="lbl-sketchup" style="color:var(--purple); font-weight:700; font-family:'DM Mono',monospace;">0%</span><span>Mahir</span>
+      </div>
+    </div>
+    <div>
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;">Gambar Tangan</label>
+      <input type="range" min="0" max="100" value="40" id="sl-hand"
+        style="width:100%; accent-color:var(--amber);"
+        oninput="document.getElementById('lbl-hand').textContent=this.value+'%'; document.getElementById('hand-pct').textContent=this.value+'%'; document.getElementById('hand-bar').style.width=this.value+'%';"
+        onchange="updateSkill('hand', this.value)">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:2px;">
+        <span>Pemula</span><span id="lbl-hand" style="color:var(--amber); font-weight:700; font-family:'DM Mono',monospace;">40%</span><span>Mahir</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💡 Skill Tambahan Bernilai Tinggi</div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--blue-dim);">📱</div>
+      <div class="row-content">
+        <div class="row-title">Canva — Presentasi Karya</div>
+        <div class="row-sub">Klien senang melihat desain yang disajikan rapi. Gratis, bisa dari HP.</div>
+      </div>
+    </div>
+    <div class="row-item">
+      <div class="row-icon" style="background:var(--amber-dim);">📚</div>
+      <div class="row-content">
+        <div class="row-title">Baca Referensi Desain</div>
+        <div class="row-sub">Pinterest "desain rumah minimalis Indonesia". Bangun "mata desain" sejak sekarang.</div>
+      </div>
+    </div>
+    <div class="row-item" style="border:none; padding-bottom:0;">
+      <div class="row-icon" style="background:var(--green-dim);">🧱</div>
+      <div class="row-content">
+        <div class="row-title">Pahami Material Bangunan</div>
+        <div class="row-sub">Saat PKL, orang yang paham bata, besi, semen lebih cepat dianggap serius oleh kontraktor.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== PAGE: KEUANGAN ===== -->
+<div class="page" id="page-finance">
+
+  <div class="section-label">Rencana Keuangan — Sampai Lulus</div>
+
+  <!-- Savings tracker -->
+  <div class="card">
+    <div class="card-title">🏦 Tabungan Saya</div>
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:8px;">
+      <div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:2px;">Total ditabung</div>
+        <div style="font-size:32px; font-weight:800; font-family:'DM Mono',monospace; color:var(--green);" id="savings-display">Rp 0</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:2px;">Target</div>
+        <div style="font-size:18px; font-weight:700; color:var(--muted2);">Rp 2.400.000</div>
+      </div>
+    </div>
+    <div class="savings-milestones">
+      <span>0</span><span>800rb</span><span>1,6jt</span><span>2,4jt</span>
+    </div>
+    <div class="progress-outer" style="height:10px;">
+      <div class="progress-inner" id="savings-bar" style="background:var(--green); width:0%; height:10px;"></div>
+    </div>
+    <div style="font-size:11px; color:var(--muted); margin-top:6px;" id="savings-pct-txt">0% dari target PKL</div>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <input class="inp" type="number" id="saving-inp" placeholder="Tambah tabungan (Rp)" style="flex:1;">
+      <button class="btn" style="width:auto; padding:10px 16px;" onclick="addSaving()">+ Tambah</button>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:8px; font-size:12px;" onclick="resetSaving()">Reset tabungan</button>
+  </div>
+
+  <!-- Budget -->
+  <div class="card">
+    <div class="card-title">📊 Budget Bulanan — Rumus 50/30/20</div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Total pemasukan: <span style="color:var(--text); font-weight:700;">Rp 670.000/bulan</span></p>
+    <div class="fin-row">
+      <div class="fin-label">🔵 50% Kebutuhan Pokok</div>
+      <div class="fin-val" style="color:var(--blue)">Rp 335.000</div>
+    </div>
+    <div class="fin-row">
+      <div class="fin-label" style="font-size:11px; padding-left:12px; color:var(--muted);">Makan, transport, kuota</div>
+      <div></div>
+    </div>
+    <div class="fin-row">
+      <div class="fin-label">🟡 30% Keinginan</div>
+      <div class="fin-val" style="color:var(--amber)">Rp 201.000</div>
+    </div>
+    <div class="fin-row">
+      <div class="fin-label" style="font-size:11px; padding-left:12px; color:var(--muted);">Jajan, hiburan, dll</div>
+      <div></div>
+    </div>
+    <div class="fin-row" style="border:none;">
+      <div class="fin-label">🟢 20% Tabungan</div>
+      <div class="fin-val" style="color:var(--green)">Rp 134.000</div>
+    </div>
+    <div style="margin-top:12px; background:var(--green-dim); border:1px solid rgba(52,211,153,0.2); border-radius:var(--radius-sm); padding:10px 12px;">
+      <div style="font-size:12px; color:var(--green); font-weight:700;">💡 Aturan #1: Sisihkan tabungan PERTAMA</div>
+      <div style="font-size:11px; color:var(--muted2); margin-top:3px;">Sebelum jajan atau beli apapun, langsung pindahkan Rp 134rb ke rekening tabungan terpisah.</div>
+    </div>
+  </div>
+
+  <!-- Catat pengeluaran -->
+  <div class="card">
+    <div class="card-title">📝 Catat Pengeluaran Hari Ini</div>
+    <div style="display:flex; gap:8px; margin-bottom:8px;">
+      <input class="inp" type="text" id="exp-label" placeholder="Keterangan (contoh: makan siang)" style="flex:2;">
+      <input class="inp" type="number" id="exp-amount" placeholder="Rp" style="flex:1;">
+    </div>
+    <button class="btn" onclick="addExpense()">Catat</button>
+    <div id="expense-list" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- Proyeksi -->
+  <div class="card">
+    <div class="card-title">📈 Proyeksi Tabungan 18 Bulan</div>
+    <div class="fin-row" style="border-bottom:1px solid var(--border);">
+      <div class="fin-label" style="font-weight:700; color:var(--text)">Bulan</div>
+      <div class="fin-val" style="color:var(--muted)">Total Tabungan</div>
+    </div>
+    <div id="projection-list"></div>
+  </div>
+
+</div>
+
+<!-- ===== PAGE: CATATAN ===== -->
+<div class="page" id="page-notes">
+
+  <div class="section-label">Catatan & Refleksi</div>
+
+  <!-- RIWAYAT AKTIVITAS (FITUR BARU) -->
+  <div class="card">
+    <div class="card-title">🕒 Riwayat Semua Aktivitas</div>
+    <div id="activity-log-list" style="max-height: 250px; overflow-y: auto; padding-right: 5px;">
+      <!-- Log items will appear here -->
+    </div>
+    <button class="btn btn-ghost" style="margin-top:12px; font-size:11px; padding:8px;" onclick="clearLog()">🗑️ Hapus Riwayat</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✏️ Catatan Harian</div>
+    <div style="margin-bottom:8px;">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px;" id="note-date"></div>
+      <textarea class="inp" id="note-input" placeholder="Tulis refleksi hari ini: Apa yang sudah dilakukan? Apa yang bisa lebih baik besok?" rows="5"></textarea>
+    </div>
+    <button class="btn" onclick="saveNote()">Simpan Catatan</button>
+  </div>
+
+  <div class="card" id="notes-history">
+    <div class="card-title">📖 Catatan Sebelumnya</div>
+    <div id="notes-list">
+      <p style="font-size:13px; color:var(--muted); text-align:center; padding:20px 0;">Belum ada catatan. Mulai tulis hari ini!</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💭 Kata Motivasi Hari Ini</div>
+    <div id="full-quote-card"></div>
+    <button class="btn btn-ghost" style="margin-top:10px; font-size:13px;" onclick="refreshQuote()">Quote berikutnya →</button>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="goPage('home',this)">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Beranda</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goPage('habit',this)">
+    <div class="nav-icon">✅</div>
+    <div class="nav-label">Habit</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goPage('face',this)">
+    <div class="nav-icon">✨</div>
+    <div class="nav-label">Wajah</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goPage('skill',this)">
+    <div class="nav-icon">📐</div>
+    <div class="nav-label">Skill</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goPage('finance',this)">
+    <div class="nav-icon">💰</div>
+    <div class="nav-label">Keuangan</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="goPage('notes',this)">
+    <div class="nav-icon">📓</div>
+    <div class="nav-label">Catatan</div>
+    <div class="nav-dot"></div>
+  </button>
+</nav>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const KEY = 'menuju_pkl_v2';
+let S = JSON.parse(localStorage.getItem(KEY) || '{}');
+S.habits = S.habits || {};
+S.checklist = S.checklist || {};
+S.savings = S.savings || 0;
+S.expenses = S.expenses || [];
+S.skinRatings = S.skinRatings || [];
+S.notes = S.notes || [];
+S.skills = S.skills || { autocad: 30, sketchup: 0, hand: 40 };
+S.quoteIdx = S.quoteIdx || 0;
+S.activityLog = S.activityLog || []; // State baru untuk menyimpan riwayat
+
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+// ── DATES ─────────────────────────────────────────────────────────────────
+const PKL_DATE = new Date('2026-07-01T00:00:00');
+const TODAY = new Date();
+const DAYS = ['Ming','Sen','Sel','Rab','Kam','Jum','Sab'];
+const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+function formatDate(d) {
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function todayKey() {
+  return TODAY.toISOString().slice(0,10);
+}
+function weekKey(offset) {
+  const d = new Date(TODAY);
+  d.setDate(d.getDate() - TODAY.getDay() + offset);
+  return d.toISOString().slice(0,10);
+}
+
+// ── LOG ACTIVITY (FITUR BARU) ─────────────────────────────────────────────
+function addLog(msg) {
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+  const dateStr = formatDate(now);
+  
+  S.activityLog.unshift({ date: dateStr, time: time, msg: msg });
+  if(S.activityLog.length > 150) S.activityLog.pop(); // Batasi hanya simpan 150 log terakhir
+  save();
+  renderLog();
+}
+
+function renderLog() {
+  const el = document.getElementById('activity-log-list');
+  if(!el) return;
+  if(!S.activityLog.length) {
+    el.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">Belum ada aktivitas.</p>';
+    return;
+  }
+  let html = '';
+  let lastDate = '';
+  S.activityLog.forEach(log => {
+    if(log.date !== lastDate) {
+      html += `<div style="font-size:10px; font-weight:bold; color:var(--blue); margin-top:10px; margin-bottom:4px; padding-bottom:2px; border-bottom:1px solid var(--border);">${log.date}</div>`;
+      lastDate = log.date;
+    }
+    html += `<div class="log-item"><div class="log-time">${log.time}</div><div class="log-msg">${log.msg}</div></div>`;
+  });
+  el.innerHTML = html;
+}
+
+function clearLog() {
+  if(!confirm('Apakah kamu yakin ingin menghapus semua riwayat aktivitas?')) return;
+  S.activityLog = [];
+  save();
+  renderLog();
+  showNotif('Riwayat dibersihkan');
+}
+
+// ── COUNTDOWN ─────────────────────────────────────────────────────────────
+function updateCountdown() {
+  const diff = PKL_DATE - TODAY;
+  if (diff <= 0) { document.getElementById('pkl-countdown').innerHTML = '<div style="font-size:14px;color:var(--green);font-weight:700;">🎉 PKL Dimulai!</div>'; return; }
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const weeks = Math.floor(days / 7);
+  document.getElementById('hdr-days').textContent = `${days} hari lagi`;
+  document.getElementById('hdr-date').textContent = formatDate(TODAY);
+  document.getElementById('pkl-countdown').innerHTML = `
+    <div class="pkl-unit"><div class="pkl-num">${weeks}</div><div class="pkl-lab">Minggu</div></div>
+    <div class="pkl-unit"><div class="pkl-num">${days % 7}</div><div class="pkl-lab">Hari</div></div>
+    <div class="pkl-unit"><div class="pkl-num">${hours}</div><div class="pkl-lab">Jam</div></div>
+    <div class="pkl-unit"><div class="pkl-num">${mins}</div><div class="pkl-lab">Menit</div></div>
+  `;
+}
+
+// ── HABITS ─────────────────────────────────────────────────────────────────
+const HABITS = [
+  { id:'morning', label:'Cuci muka pagi', icon:'🌅', color:'var(--green-dim)' },
+  { id:'night', label:'Cuci muka malam', icon:'🌙', color:'var(--green-dim)' },
+  { id:'skill', label:'Belajar skill 45 mnt', icon:'💻', color:'var(--blue-dim)' },
+  { id:'finance', label:'Catat keuangan', icon:'📓', color:'var(--amber-dim)' },
+  { id:'sleep', label:'Tidur sebelum 23.00', icon:'😴', color:'var(--purple-dim)' },
+  { id:'water', label:'Minum air 6 gelas', icon:'💧', color:'var(--blue-dim)' },
+];
+
+function habitKey(id, dayIdx) {
+  return `${weekKey(dayIdx)}_${id}`;
+}
+
+function renderDailyHome() {
+  const el = document.getElementById('daily-habits-home');
+  let html = '';
+  let done = 0;
+  const todayIdx = TODAY.getDay();
+  HABITS.forEach(h => {
+    const k = habitKey(h.id, todayIdx);
+    const checked = !!S.habits[k];
+    if (checked) done++;
+    html += `
+      <div class="row-item" onclick="toggleHabitHome('${h.id}',${todayIdx},this)" style="cursor:pointer;">
+        <div class="row-icon" style="background:${h.color};">${h.icon}</div>
+        <div class="row-content">
+          <div class="row-title" style="${checked ? 'text-decoration:line-through;color:var(--muted);' : ''}">${h.label}</div>
+        </div>
+        <div style="width:22px;height:22px;border-radius:5px;border:1.5px solid ${checked ? 'var(--green)' : 'var(--border2)'};background:${checked ? 'var(--green)' : 'transparent'};display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex-shrink:0;">${checked ? '✓' : ''}</div>
+      </div>`;
+  });
+  el.innerHTML = html;
+  const pct = Math.round(done / HABITS.length * 100);
+  document.getElementById('hab-pct').textContent = pct + '%';
+  document.getElementById('hab-bar').style.width = pct + '%';
+}
+
+function toggleHabitHome(id, dayIdx, row) {
+  const k = habitKey(id, dayIdx);
+  S.habits[k] = !S.habits[k];
+  save();
+  if (S.habits[k]) {
+    const hLabel = HABITS.find(h => h.id === id).label;
+    addLog(`Menyelesaikan habit harian: ${hLabel}`);
+  }
+  renderDailyHome();
+  renderFullTracker();
+  showNotif(S.habits[k] ? '✓ Habit tercatat!' : 'Habit dibatalkan');
+}
+
+function renderFullTracker() {
+  const el = document.getElementById('habit-tracker-full');
+  let html = '<div class="card-title">🗓️ Tracker Mingguan</div>';
+  HABITS.forEach(h => {
+    html += `<div class="row-item">
+      <div class="row-icon" style="background:${h.color};">${h.icon}</div>
+      <div class="row-content">
+        <div class="row-title" style="margin-bottom:6px;">${h.label}</div>
+        <div class="habit-days">`;
+    for (let i = 0; i < 7; i++) {
+      const k = habitKey(h.id, i);
+      const done = !!S.habits[k];
+      html += `<div class="day-chip ${done ? 'done' : ''}" onclick="toggleHabitDay('${h.id}',${i},this)">${done ? '' : DAYS[i].slice(0,1)}</div>`;
+    }
+    html += `</div></div></div>`;
+  });
+  el.innerHTML = html;
+}
+
+function toggleHabitDay(id, dayIdx, chip) {
+  const k = habitKey(id, dayIdx);
+  S.habits[k] = !S.habits[k];
+  save();
+  if (S.habits[k]) {
+    const hLabel = HABITS.find(h => h.id === id).label;
+    addLog(`Mencentang habit hari ${DAYS[dayIdx]}: ${hLabel}`);
+  }
+  chip.classList.toggle('done');
+  chip.textContent = S.habits[k] ? '' : DAYS[dayIdx].slice(0,1);
+  renderDailyHome();
+  showNotif(S.habits[k] ? '✓ Habit tercatat!' : 'Habit dibatalkan');
+}
+
+// ── CHECKLIST ──────────────────────────────────────────────────────────────
+const CHECKLIST = [
+  { id:'c1', text:'Buka rekening tabungan terpisah (BRI/BSI)' },
+  { id:'c2', text:'Install / akses AutoCAD di laptop/sekolah' },
+  { id:'c3', text:'Beli sabun cuci muka gentle (Cetaphil/Wardah)' },
+  { id:'c4', text:'Beli moisturizer ringan non-comedogenic' },
+  { id:'c5', text:'Download aplikasi catat keuangan (Finansialku/Notes)' },
+  { id:'c6', text:'Mulai belajar AutoCAD 1 jam/hari' },
+  { id:'c7', text:'Coba SketchUp Free di browser' },
+  { id:'c8', text:'Kumpulkan foto gambar tangan terbaik' },
+  { id:'c9', text:'Simpan hasil AutoCAD ke Google Drive' },
+  { id:'c10', text:'Riset 3 tempat PKL di sekitar rumah/sekolah' },
+  { id:'c11', text:'Buat CV sederhana (nama, keahlian, sekolah)' },
+  { id:'c12', text:'Siapkan portofolio (3–5 karya terbaik)' },
+];
+
+function renderChecklist() {
+  const el = document.getElementById('pkl-checklist');
+  let html = '';
+  CHECKLIST.forEach(c => {
+    const done = !!S.checklist[c.id];
+    html += `<div class="check-item ${done ? 'checked' : ''}" onclick="toggleCheck('${c.id}',this)">
+      <div class="check-box ${done ? 'checked' : ''}">${done ? '✓' : ''}</div>
+      <div class="check-label">${c.text}</div>
+    </div>`;
+  });
+  const done = CHECKLIST.filter(c => S.checklist[c.id]).length;
+  html = `<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${done}/${CHECKLIST.length} selesai <span class="badge badge-${done===CHECKLIST.length?'green':'blue'}" style="margin-left:6px;">${Math.round(done/CHECKLIST.length*100)}%</span></div>` + html;
+  el.innerHTML = html;
+}
+
+function toggleCheck(id, row) {
+  S.checklist[id] = !S.checklist[id];
+  save();
+  if (S.checklist[id]) {
+    const cText = CHECKLIST.find(c => c.id === id).text;
+    addLog(`Mencentang ceklis persiapan: ${cText}`);
+  }
+  renderChecklist();
+  showNotif(S.checklist[id] ? '✓ Checklist dicentang!' : 'Dibatalkan');
+}
+
+// ── SKIN RATING ─────────────────────────────────────────────────────────────
+function rateSkin(v) {
+  const stars = document.querySelectorAll('#skin-stars .star');
+  stars.forEach((s, i) => { s.textContent = i < v ? '⭐' : '☆'; });
+  const labels = ['','😣 Parah','😕 Kurang baik','😐 Biasa','🙂 Membaik','😊 Bersih!'];
+  document.getElementById('skin-val').textContent = labels[v];
+  S.skinRatings.push({ date: formatDate(TODAY), val: v });
+  if (S.skinRatings.length > 30) S.skinRatings.shift();
+  save();
+  addLog(`Menilai kondisi wajah: ${v} Bintang (${labels[v]})`);
+  const hist = document.getElementById('skin-history');
+  const last5 = S.skinRatings.slice(-5).reverse();
+  hist.innerHTML = last5.length ? '<div style="margin-top:8px;font-size:11px;color:var(--muted);margin-bottom:4px;">Riwayat 5 hari terakhir:</div>' + last5.map(r => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px;"><span>${r.date}</span><span>${'⭐'.repeat(r.val)}</span></div>`).join('') : '';
+  showNotif('✓ Rating kulit disimpan!');
+}
+
+// ── SKILLS ─────────────────────────────────────────────────────────────────
+function updateSkill(key, val) {
+  val = parseInt(val);
+  S.skills[key] = val;
+  save();
+  addLog(`Memperbarui skill ${key.toUpperCase()} menjadi ${val}%`);
+}
+
+function initSkills() {
+  ['autocad','sketchup','hand'].forEach(k => {
+    const v = S.skills[k] || 0;
+    document.getElementById('sl-' + k).value = v;
+    document.getElementById('lbl-' + k).textContent = v + '%';
+    document.getElementById(k + '-pct').textContent = v + '%';
+    document.getElementById(k + '-bar').style.width = v + '%';
+  });
+}
+
+// ── FINANCE ────────────────────────────────────────────────────────────────
+function updateSavingsUI() {
+  const s = S.savings || 0;
+  document.getElementById('savings-display').textContent = 'Rp ' + s.toLocaleString('id-ID');
+  document.getElementById('total-saved').textContent = s >= 1000000 ? (s/1000000).toFixed(1)+'jt' : Math.round(s/1000)+'rb';
+  const pct = Math.min(100, Math.round(s / 2400000 * 100));
+  document.getElementById('savings-bar').style.width = pct + '%';
+  document.getElementById('savings-pct-txt').textContent = pct + '% dari target PKL (Rp 2.400.000)';
+}
+
+function addSaving() {
+  const v = parseInt(document.getElementById('saving-inp').value) || 0;
+  if (v <= 0) return;
+  S.savings = (S.savings || 0) + v;
+  save();
+  addLog(`Menabung uang sebesar Rp ${v.toLocaleString('id-ID')}`);
+  updateSavingsUI();
+  document.getElementById('saving-inp').value = '';
+  showNotif(`✓ +Rp ${v.toLocaleString('id-ID')} ditabung!`);
+}
+
+function resetSaving() {
+  if (!confirm('Reset total tabungan ke 0?')) return;
+  S.savings = 0;
+  save();
+  addLog(`Mereset jumlah tabungan kembali ke 0`);
+  updateSavingsUI();
+}
+
+function addExpense() {
+  const label = document.getElementById('exp-label').value.trim();
+  const amount = parseInt(document.getElementById('exp-amount').value) || 0;
+  if (!label || amount <= 0) return;
+  S.expenses.push({ date: formatDate(TODAY), label, amount });
+  if (S.expenses.length > 50) S.expenses.shift();
+  save();
+  addLog(`Mencatat pengeluaran: ${label} (Rp ${amount.toLocaleString('id-ID')})`);
+  document.getElementById('exp-label').value = '';
+  document.getElementById('exp-amount').value = '';
+  renderExpenses();
+  showNotif('✓ Pengeluaran dicatat!');
+}
+
+function renderExpenses() {
+  const el = document.getElementById('expense-list');
+  const today = S.expenses.filter(e => e.date === formatDate(TODAY));
+  if (!today.length) { el.innerHTML = '<p style="font-size:12px;color:var(--muted);padding:10px 0;">Belum ada catatan hari ini.</p>'; return; }
+  const total = today.reduce((a, e) => a + e.amount, 0);
+  el.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Hari ini: <span style="color:var(--amber);font-weight:700;font-family:'DM Mono',monospace;">Rp ${total.toLocaleString('id-ID')}</span></div>` +
+    today.reverse().map(e => `<div class="fin-row"><div class="fin-label">${e.label}</div><div class="fin-val" style="color:var(--amber)">Rp ${e.amount.toLocaleString('id-ID')}</div></div>`).join('');
+}
+
+function renderProjection() {
+  const el = document.getElementById('projection-list');
+  const milestones = {3:'Evaluasi #1', 6:'Akhir Fase 1', 12:'Akhir Fase 2', 18:'🎓 Lulus!'};
+  let html = '';
+  [1,2,3,6,9,12,15,18].forEach(m => {
+    const total = 134000 * m;
+    const note = milestones[m] || '';
+    const color = m === 18 ? 'var(--green)' : m === 12 ? 'var(--blue)' : m === 6 ? 'var(--amber)' : 'var(--muted2)';
+    html += `<div class="fin-row">
+      <div class="fin-label">Bulan ${m} ${note ? `<span class="badge badge-${m===18?'green':m===12?'blue':'amber'}" style="margin-left:6px;font-size:10px;">${note}</span>` : ''}</div>
+      <div class="fin-val" style="color:${color}">Rp ${total.toLocaleString('id-ID')}</div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ── NOTES ──────────────────────────────────────────────────────────────────
+function renderNotes() {
+  document.getElementById('note-date').textContent = formatDate(TODAY);
+  const el = document.getElementById('notes-list');
+  if (!S.notes.length) {
+    el.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:20px 0;">Belum ada catatan. Mulai tulis hari ini!</p>';
+    return;
+  }
+  el.innerHTML = S.notes.slice().reverse().slice(0, 10).map(n => `
+    <div class="card" style="margin-bottom:8px; background:var(--surface2);">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-family:'DM Mono',monospace;">${n.date}</div>
+      <div style="font-size:13px;line-height:1.6;color:var(--text);">${n.text}</div>
+    </div>`).join('');
+}
+
+function saveNote() {
+  const txt = document.getElementById('note-input').value.trim();
+  if (!txt) return;
+  S.notes.push({ date: formatDate(TODAY), text: txt });
+  if (S.notes.length > 30) S.notes.shift();
+  save();
+  addLog(`Menulis catatan / refleksi harian`);
+  document.getElementById('note-input').value = '';
+  renderNotes();
+  showNotif('✓ Catatan disimpan!');
+}
+
+// ── QUOTES ─────────────────────────────────────────────────────────────────
+const QUOTES = [
+  { text: 'Mulai dari hal kecil, lakukan hari ini, ulangi besok.', author: 'Prinsip Habit Building' },
+  { text: 'Orang yang menyisihkan uang sebelum membelanjakan akan selalu punya uang.', author: 'Prinsip Pay Yourself First' },
+  { text: 'Satu jam belajar setiap hari lebih berharga dari satu minggu belajar dalam setahun.', author: 'Prinsip Konsistensi' },
+  { text: 'Kulit yang bersih dimulai bukan dari produk mahal, tapi dari kebiasaan yang konsisten.', author: 'Dermatologi Dasar' },
+  { text: 'Portofolio adalah bukti bahwa kamu bisa. CV adalah janji. Yang dilihat pertama adalah bukti.', author: 'Prinsip Dunia Kerja' },
+  { text: 'Semakin kamu belajar, semakin sadar bahwa masih banyak yang belum kamu ketahui. Itu tanda kamu berkembang.', author: 'Prinsip Pertumbuhan' },
+  { text: 'PKL bukan beban — itu kesempatan yang dibayarkan oleh sekolah untuk kamu belajar di dunia nyata.', author: 'Perspektif SMK' },
+  { text: 'Menabung bukan tentang jumlahnya, tapi tentang konsistensinya.', author: 'Prinsip Keuangan' },
+  { text: 'Setiap gambar teknik yang kamu buat hari ini adalah bagian dari portofolio yang belum selesai.', author: 'Untuk Calon Arsitek' },
+  { text: 'Hasil terbaik datang dari proses yang tidak terlihat: kerja diam-diam setiap hari.', author: 'Prinsip Quiet Consistency' },
+];
+
+let qIdx = S.quoteIdx || 0;
+
+function renderQuote() {
+  const q = QUOTES[qIdx % QUOTES.length];
+  document.getElementById('q-text').textContent = `"${q.text}"`;
+  const fc = document.getElementById('full-quote-card');
+  if (fc) fc.innerHTML = `<div style="font-size:15px;font-weight:600;line-height:1.7;margin-bottom:8px;color:var(--text);">"${q.text}"</div><div style="font-size:12px;color:var(--muted);">— ${q.author}</div>`;
+}
+
+function refreshQuote() {
+  qIdx = (qIdx + 1) % QUOTES.length;
+  S.quoteIdx = qIdx;
+  save();
+  renderQuote();
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────────────────────
+function goPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── NOTIF ──────────────────────────────────────────────────────────────────
+let notifTimer;
+function showNotif(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ── INIT ────────────────────────────────────────────────────────────────────
+function init() {
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+  renderDailyHome();
+  renderFullTracker();
+  renderChecklist();
+  renderExpenses();
+  renderProjection();
+  renderNotes();
+  renderQuote();
+  updateSavingsUI();
+  initSkills();
+  renderLog(); // Panggil render log saat aplikasi dibuka
+}
+
+init();
+</script>
+</body>
+</html>
