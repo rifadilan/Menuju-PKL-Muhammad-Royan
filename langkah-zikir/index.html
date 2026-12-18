@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Langkah Zikir</title>
-<meta name="claude:search" content="Game zikir berbasis web: setiap ketukan istighfar, tasbih, tahmid, takbir, tahlil atau shalawat menggerakkan tokoh satu langkah di atas batu pijakan yang melintasi lava, sungai, awan, gurun dan taman. Ada mode Santai, Ritme dan Petualangan dengan rintangan, paket zikir ba'da shalat, serta laporan harian dengan peringkat dan riwayat. Mirip penghitung tasbih digital yang dibuat jadi permainan.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="Game zikir berbasis web: setiap ketukan istighfar, tasbih, tahmid, takbir, tahlil atau shalawat menggerakkan tokoh satu langkah di atas batu pijakan yang melintasi lava, sungai, awan, gurun dan taman. Ada hasbunallah, mode Santai, Ritme dan Petualangan, level baru di 100, 300, 600 dan 1000 zikir satu duduk, paket ba'da shalat, laporan harian, serta papan peringkat keluarga online. Mirip penghitung tasbih digital yang dibuat jadi permainan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -80,7 +81,9 @@ h3{font-size:16px;font-weight:600;margin:18px 0 8px;color:#ffe7c4}
 /* layar game */
 #game{overflow:hidden;padding:0;touch-action:manipulation;cursor:pointer}
 .hudTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 0}
-.hearts{display:flex;gap:4px;flex:1}
+.hudMid{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hearts{display:flex;gap:4px}
+.lvChip{font-size:13px;font-weight:600;color:var(--gold);background:rgba(0,0,0,.45);border:1px solid rgba(245,199,107,.4);border-radius:99px;padding:3px 10px;white-space:nowrap}
 .hearts svg{width:24px;height:24px}
 .hearts .on path{fill:var(--gold)}
 .hearts .off path{fill:rgba(255,255,255,.14)}
@@ -91,6 +94,7 @@ h3{font-size:16px;font-weight:600;margin:18px 0 8px;color:#ffe7c4}
 .stage{display:inline-block;font-size:14px;padding:2px 12px;border-radius:99px;background:rgba(0,0,0,.4);color:var(--gold);margin-bottom:4px}
 .stage:empty{display:none}
 #ar{font-size:clamp(38px,11vw,64px);line-height:1.55;color:#fffaf0}
+#ar.mid{font-size:clamp(28px,8vw,46px);line-height:1.6}
 #ar.long{font-size:clamp(20px,5.6vw,32px);line-height:1.8}
 #la{font-size:clamp(22px,6vw,30px);font-weight:500;line-height:1.2}
 #mean{font-size:16px;color:#ffe9cc;margin-top:4px}
@@ -153,7 +157,7 @@ h3{font-size:16px;font-weight:600;margin:18px 0 8px;color:#ffe7c4}
 /* setelan */
 .set{display:grid;gap:10px}
 .field{display:grid;gap:6px}
-.field input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:14px;min-height:48px;padding:10px 14px}
+.field input[type=text],#famName{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:14px;min-height:48px;padding:10px 14px}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:56px}
 .sw2{width:52px;height:30px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;flex:none;transition:background .2s}
 .sw2::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
@@ -162,6 +166,24 @@ h3{font-size:16px;font-weight:600;margin:18px 0 8px;color:#ffe7c4}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);translate:-50% 0;background:#2a1a22;border:1px solid var(--line);padding:10px 16px;border-radius:14px;z-index:9;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 textarea#copyBox{width:100%;height:160px;font:14px/1.4 Fredoka,sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;user-select:text;-webkit-user-select:text}
+.lvlup{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0;z-index:4;padding:20px;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.lvlup.show{animation:lv 3.2s ease-out}
+.lvlup .k{justify-self:center;font-size:17px;color:#2a1406;background:var(--gold);border-radius:99px;padding:2px 16px;font-weight:600;text-shadow:none;margin-bottom:6px}
+.lvlup .n{font-size:clamp(60px,18vw,104px);font-weight:700;line-height:1;color:#fff7dc;-webkit-text-stroke:2px #c97a1c}
+.lvlup .w{font-size:28px;font-weight:600;color:#fff}
+.lvlup .r{font-size:15px;color:#fff3e0;margin-top:10px;max-width:420px;background:rgba(20,10,16,.72);border-radius:14px;padding:8px 14px;text-shadow:none}
+.lvlup .w{text-shadow:0 2px 12px rgba(0,0,0,.6)}
+@keyframes lv{0%{opacity:0;transform:scale(.5)}12%{opacity:1;transform:scale(1.1)}20%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+.new2{font-size:11px;background:var(--fire);color:#fff;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.roadmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rm{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.25}
+.rm b{display:block;color:var(--gold);font-size:16px}
+.rm.got{border-color:var(--gold);background:rgba(245,199,107,.14)}
+claude-share{--claude-color:var(--ink);--claude-background:rgba(20,12,18,.7);--claude-radius:14px;--claude-height:44px;--claude-font-family:Fredoka,sans-serif;flex:none}
+.fam-join{display:grid;gap:8px;margin-bottom:10px}
+.status{font-size:14px;color:var(--mute);text-align:center;margin:6px 0}
+.help{display:grid;gap:6px;margin-top:12px;font-size:14px}
+.help ol{margin:0;padding-left:20px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -179,6 +201,7 @@ textarea#copyBox{width:100%;height:160px;font:14px/1.4 Fredoka,sans-serif;backgr
     <div class="card today" id="todayCard"></div>
     <button class="btn big" data-go="setup">Mulai zikir</button>
     <button class="btn ghost" id="quick"></button>
+    <button class="btn ghost" data-go="family">Peringkat keluarga (online)</button>
     <div class="row2">
       <button class="btn ghost" data-go="report">Laporan &amp; peringkat</button>
       <button class="btn ghost" data-go="settings">Pengaturan</button>
@@ -197,6 +220,9 @@ textarea#copyBox{width:100%;height:160px;font:14px/1.4 Fredoka,sans-serif;backgr
     <div class="scroll" id="worldList"></div>
     <h3>Target hitungan</h3>
     <div class="chips" id="targetList"></div>
+    <h3>Level dalam satu kali duduk</h3>
+    <div class="roadmap" id="roadmap"></div>
+    <small style="display:block;margin-top:6px">Naik level saat mencapai 100, 300, 600 dan 1000 zikir dalam satu sesi. Setiap level membawa dunia baru dan rintangan yang lebih menantang. Pilih target Bebas atau 1000 untuk mengejar level tertinggi.</small>
     <div class="dock">
       <p class="sum" id="setupSum"></p>
       <button class="btn big" id="startBtn">Bismillah, mulai</button>
@@ -207,7 +233,7 @@ textarea#copyBox{width:100%;height:160px;font:14px/1.4 Fredoka,sans-serif;backgr
 <section id="game" class="screen" aria-label="Permainan">
   <div class="hudTop">
     <button class="icon" id="pauseBtn" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
-    <div class="hearts" id="hearts"></div>
+    <div class="hudMid"><div class="hearts" id="hearts"></div><span class="lvChip" id="lvChip"></span></div>
     <div class="score"><b id="score">0</b><span id="combo"></span></div>
   </div>
   <div class="zk">
@@ -222,6 +248,38 @@ textarea#copyBox{width:100%;height:160px;font:14px/1.4 Fredoka,sans-serif;backgr
   <p class="fb" id="fb"></p>
   <div class="tapper" id="tapper">Ketuk</div>
   <p class="hint" id="hint">Ketuk di mana saja untuk berzikir · Spasi di keyboard</p>
+</section>
+
+ <div class="lvlup" id="lvlup"><p class="k" id="lvK">Naik level</p><p class="n" id="lvN"></p><p class="w" id="lvW"></p><p class="r" id="lvR"></p></div>
+
+<section id="family" class="screen" aria-label="Peringkat keluarga">
+  <div class="wrap">
+    <div class="top"><button class="icon" data-go="home" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 style="flex:1">Peringkat keluarga</h2><claude-share></claude-share></div>
+    <div class="card fam-join" id="famJoinBox">
+      <b>Gabung ke papan peringkat</b>
+      <small>Nama ini terlihat oleh semua anggota keluarga yang membuka game ini.</small>
+      <input type="text" id="famName" maxlength="24" placeholder="Nama panggilan, misal: Abi, Umi, Royan" autocomplete="nickname">
+      <button class="btn big" id="famJoinBtn">Gabung</button>
+    </div>
+    <p class="status" id="famStatus"></p>
+    <div class="tabs" id="famTabs">
+      <button class="tab sel" data-ft="today">Hari ini</button>
+      <button class="tab" data-ft="best">Satu kali duduk</button>
+      <button class="tab" data-ft="week">7 hari</button>
+      <button class="tab" data-ft="total">Total</button>
+      <button class="tab" data-ft="streak">Beruntun</button>
+    </div>
+    <div class="list" id="famList"></div>
+    <button class="btn" id="famCopy" style="margin-top:12px">Salin peringkat untuk grup WhatsApp</button>
+    <div class="card help">
+      <b>Cara mengajak keluarga</b>
+      <ol>
+        <li>Pemilik game menekan tombol Bagikan di kanan atas, lalu mengundang setiap anggota keluarga lewat email sebagai Editor.</li>
+        <li>Setiap anggota membuka link game dan masuk ke akun Claude miliknya.</li>
+        <li>Isi nama panggilan, tekan Gabung, lalu mulai berzikir. Skor tercatat otomatis setiap selesai main.</li>
+      </ol>
+    </div>
+  </div>
 </section>
 
 <section id="result" class="screen" aria-label="Hasil sesi">
@@ -301,10 +359,13 @@ const ZK={
   takbir:{name:'Takbir',ar:'اَللّٰهُ أَكْبَرُ',la:'Allahu Akbar',mean:'Allah Maha Besar'},
   tahlil:{name:'Tahlil',ar:'لَا إِلٰهَ إِلَّا اللّٰهُ',la:'La ilaha illallah',mean:'Tiada Tuhan selain Allah'},
   shalawat:{name:'Shalawat',ar:'اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ',la:"Allahumma shalli 'ala Muhammad",mean:'Ya Allah, limpahkan shalawat kepada Nabi Muhammad'},
+  hasbunallah:{name:'Hasbunallah',ar:'حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيْلُ',la:"Hasbunallah wa ni'mal wakil",mean:'Cukuplah Allah bagi kami, dan Dia sebaik-baik Pelindung'},
+  hauqalah:{name:'Hauqalah',ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ',la:"La hawla wa la quwwata illa billah",mean:'Tiada daya dan kekuatan kecuali dengan pertolongan Allah'},
   tahlilFull:{name:'Tahlil',key:'tahlil',ar:'لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ',la:"La ilaha illallahu wahdahu la syarika lah, lahul mulku wa lahul hamdu wa huwa 'ala kulli syai'in qadir",mean:'Tiada Tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Maha Kuasa atas segala sesuatu'}
 };
-const ZKEYS=['istighfar','tasbih','tahmid','takbir','tahlil','shalawat'];
-const PICK=[...ZKEYS.map(k=>({id:k,name:ZK[k].name,ar:ZK[k].ar,sub:ZK[k].la})),
+const ZKEYS=['istighfar','hasbunallah','tasbih','tahmid','takbir','tahlil','shalawat','hauqalah'];
+const NEWZ=['hasbunallah','hauqalah'];
+const PICK=[...ZKEYS.map(k=>({id:k,name:ZK[k].name,ar:ZK[k].ar,sub:ZK[k].la,isNew:NEWZ.includes(k)})),
   {id:'bada',name:"Ba'da shalat",ar:'سُبْحَانَ اللّٰهِ · اَلْحَمْدُ لِلّٰهِ',sub:'Tasbih 33 · Tahmid 33 · Takbir 33 · Tahlil 1'}];
 const zname=id=>id==='bada'?"Ba'da shalat":ZK[id].name;
 
@@ -329,6 +390,9 @@ const WORLDS=[
 const WMAP=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
 
 const RANKS=[{min:0,name:'Penapak Awal'},{min:33,name:'Pejalan Zikir'},{min:100,name:'Penjaga Lisan'},{min:300,name:'Ahli Zikir'},{min:500,name:'Pelita Malam'},{min:1000,name:'Bintang Zikir'}];
+const LV=[0,100,300,600,1000];
+const levelOf=n=>LV.filter(x=>n>=x).length;
+const levelWorld=(start,lv)=>{const i=Math.max(0,WORLDS.findIndex(w=>w.id===start));return WORLDS[(i+lv-1)%WORLDS.length].id};
 const rankOf=n=>{let r=0;RANKS.forEach((x,i)=>{if(n>=x.min)r=i});return r};
 
 /* ---------- penyimpanan ---------- */
@@ -356,7 +420,8 @@ function stats(){
   tSess.forEach(s=>{tms+=s.dur;for(const k in s.bd)tz[k]=(tz[k]||0)+s.bd[k]});
   let streak=0;const d=new Date();if(!days[dayKey(d)])d.setDate(d.getDate()-1);
   while(days[dayKey(d)]){streak++;d.setDate(d.getDate()-1)}
-  return {days,life,today,tCount:days[today]||0,tSess,tz,tms,streak};
+  const best=DB.sessions.reduce((a,s)=>Math.max(a,s.count),0);
+  return {days,life,today,tCount:days[today]||0,tSess,tz,tms,streak,best};
 }
 
 /* ---------- audio & getar ---------- */
@@ -373,6 +438,7 @@ function sfx(n){
     case'gate':[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,1.3,'sine',.08,i*.09));break;
     case'hit':tone(98,.4,'sawtooth',.06);tone(70,.45,'sine',.18);break;
     case'tick':tone(1760,.05,'sine',.02);break;
+    case'level':[392,523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,1.4,'triangle',.06,i*.08));tone(130.8,1.8,'sine',.14);break;
     case'finish':[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,1.8,'sine',.09,i*.13));break;
   }}catch(e){}
 }
@@ -465,17 +531,17 @@ const pathX=i=>Math.sin(i*.55)*.5+Math.sin(i*.23+1)*.45;
 function stone(i){
   let s=stones.get(i);if(s)return s;
   s={i,x:pathX(i),z:i*SP,type:'plain',orb:false,gate:false,finish:false,ph:hash(seed+i*1.9)*6.28,sp:1,t0:null,fell:false,fellT:0};
-  const total=G&&G.running?G.total:Infinity;
+  const total=G&&G.running?G.total:Infinity,lv=G&&G.running?G.level:1,hard=1+(lv-1)*.14;
   if(i>0&&i%33===0)s.gate=true;
   if(i===total)s.finish=true;
   if(trackMode==='petualang'&&i>=3&&!s.gate&&!s.finish&&i<total){
-    const prev=stones.get(i-1),r=hash(seed+i*7.13),p=Math.min(.5,.26+i/500);
+    const prev=stones.get(i-1),r=hash(seed+i*7.13),p=Math.min(.62,.24+i/700+(lv-1)*.07);
     if(!(prev&&prev.type!=='plain')&&r<p){const r2=hash(seed+i*3.7);s.type=r2<.36?'move':r2<.7?'cross':'crumble'}
   }
   if(s.type==='plain'&&!s.gate&&!s.finish&&i>1&&hash(seed+i*5.1)<(trackMode==='demo'?.25:.16))s.orb=true;
-  if(s.type==='move')s.sp=1.5+Math.min(1.6,i/110);
-  if(s.type==='cross')s.sp=.32+Math.min(.38,i/280);
-  if(s.type==='crumble')s.lim=Math.max(1300,2600-i*5);
+  if(s.type==='move')s.sp=(1.5+Math.min(1.2,i/150))*hard;
+  if(s.type==='cross')s.sp=(.32+Math.min(.28,i/400))*hard;
+  if(s.type==='crumble')s.lim=Math.max(1100,(2600-Math.min(900,i*3))/hard);
   stones.set(i,s);return s;
 }
 const tri=u=>2*Math.abs(2*(u-Math.floor(u+.5)))-1;
@@ -564,7 +630,7 @@ function drawOrb(s,t){
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,r*3,0,7);ctx.fill();ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.arc(c.x,c.y,r*.6,0,7);ctx.fill();ctx.globalAlpha=1;
 }
 function drawGate(s,t){
-  const Z=s.z+.35,L=proj(s.x-1.05,0,Z),R=proj(s.x+1.05,0,Z),top=proj(s.x,2.3,Z);if(!L||!R||!top)return;
+  const Z=s.z+.35,L=proj(s.x-1.05,0,Z),R=proj(s.x+1.05,0,Z),top=proj(s.x,2.3,Z);if(!L||!R||!top||L.dz<2.2)return;
   ctx.globalAlpha=fade(L.dz);const lw=Math.max(2,.12*L.s);
   ctx.strokeStyle=s.finish?'#fff1c2':'#f5c76b';ctx.lineWidth=lw;ctx.shadowColor='#ffcf70';ctx.shadowBlur=s.finish?30:16;ctx.lineCap='round';
   const sh=proj(s.x,1.55,Z);
@@ -638,6 +704,7 @@ function draw(t){
   for(const p of parts){const a=1-p.life/p.max;ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
   ctx.globalAlpha=1;ctx.restore();
   if(flash>0){ctx.fillStyle=`rgba(255,60,40,${flash*.25})`;ctx.fillRect(0,0,W,H)}
+  if(G&&G.trans){const k=clock-G.trans.t0,a=k<450?k/450:Math.max(0,1-(k-450)/850);ctx.fillStyle=`rgba(255,246,225,${a*.96})`;ctx.fillRect(0,0,W,H)}
 }
 
 /* ---------- loop ---------- */
@@ -646,6 +713,7 @@ function update(dt,now){
   if(!paused)clock+=dt;
   if(G&&G.running&&!paused&&!G.finished&&clock>=G.introUntil)G.active+=dt;
   if(!G||!G.running){if(clock>demoNext){demoNext=clock+1300;stepPlayer();const s=stone(P.i);if(s.orb){s.orb=false}}}
+  if(G&&G.trans){const k=clock-G.trans.t0;if(k>=450&&!G.trans.swapped){G.trans.swapped=true;setWorld(G.trans.to)}if(k>1300)G.trans=null}
   if(G&&G.running&&!paused&&!G.finished){
     const s=stone(P.i);
     if(s.type==='crumble'&&s.t0!=null&&!s.fell&&clock-s.t0>s.lim){s.fell=true;s.fellT=clock;P.sinkT=clock;hit('Batu runtuh!')}
@@ -665,10 +733,10 @@ function frame(now){
 }
 
 /* ---------- layar ---------- */
-const SCREENS=['home','setup','game','result','report','settings'];
+const SCREENS=['home','setup','game','result','report','settings','family'];
 function show(id){
   SCREENS.forEach(s=>$(s).classList.toggle('on',s===id));
-  if(id==='home')renderHome();if(id==='setup')renderSetup();if(id==='report')renderReport();if(id==='settings')renderSettings();
+  if(id==='home')renderHome();if(id==='setup')renderSetup();if(id==='report')renderReport();if(id==='settings')renderSettings();if(id==='family')renderFamily();
   const el=$(id);if(el)el.scrollTop=0;
 }
 let toastT=0;
@@ -686,30 +754,31 @@ function renderHome(){
   $('quick').innerHTML=`Main cepat: ${esc(zname(cfg.zikir))} · ${MODES[cfg.mode].name} · ${esc(w.name)}`;
 }
 
-const TARGETS=[33,99,100,333,1000,0];
+const TARGETS=[33,99,100,300,600,1000,0];
 function renderSetup(){
-  const life=stats().life;
-  if(life<WMAP[cfg.world].unlock)cfg.world='lava';
-  $('zkList').innerHTML=PICK.map(p=>`<button class="zcard ${cfg.zikir===p.id?'sel':''}" data-z="${p.id}"><span class="ar" lang="ar">${p.ar}</span><b>${p.name}</b><small>${esc(p.sub)}</small></button>`).join('');
+  const best=stats().best;
+  if(best<WMAP[cfg.world].unlock)cfg.world='lava';
+  $('zkList').innerHTML=PICK.map(p=>`<button class="zcard ${cfg.zikir===p.id?'sel':''}" data-z="${p.id}"><span class="ar" lang="ar">${p.ar}</span><b>${p.name}${p.isNew?'<span class="new2">Baru</span>':''}</b><small>${esc(p.sub)}</small></button>`).join('');
   $('modeList').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="mcard ${cfg.mode===k?'sel':''}" data-m="${k}">${m.icon}<b>${m.name}</b><small>${m.desc}</small></button>`).join('');
-  $('worldList').innerHTML=WORLDS.map(w=>{const lock=life<w.unlock;return `<button class="wcard ${cfg.world===w.id?'sel':''} ${lock?'lock':''}" data-w="${w.id}" style="--a:${w.sky[1]};--b:${w.sky[2]};--c:${w.stone[0]}"><span class="sw"></span><b>${w.name}</b><small>${lock?`Terbuka setelah ${w.unlock} total zikir (kurang ${w.unlock-life})`:`Rintangan: ${w.hazName}`}</small></button>`}).join('');
+  $('worldList').innerHTML=WORLDS.map(w=>{const lock=best<w.unlock;return `<button class="wcard ${cfg.world===w.id?'sel':''} ${lock?'lock':''}" data-w="${w.id}" style="--a:${w.sky[1]};--b:${w.sky[2]};--c:${w.stone[0]}"><span class="sw"></span><b>${w.name}</b><small>${lock?`Terbuka setelah ${w.unlock} zikir dalam satu duduk`:`Rintangan: ${w.hazName}`}</small></button>`}).join('');
   const bada=cfg.zikir==='bada';
   $('targetList').innerHTML=TARGETS.map(n=>`<button class="chip ${!bada&&cfg.target===n?'sel':''}" data-t="${n}" ${bada?'disabled':''}>${n?n:'Bebas'}</button>`).join('')+(bada?'<small style="align-self:center">Paket ba\'da shalat selalu 100 hitungan.</small>':'');
   const tgt=bada?100:cfg.target;
   $('setupSum').textContent=`${zname(cfg.zikir)} · ${MODES[cfg.mode].name} · ${WMAP[cfg.world].name} · ${tgt?tgt+' kali':'tanpa batas'}`;
+  $('roadmap').innerHTML=LV.map((n,i)=>`<div class="rm ${n&&best>=n?'got':''}"><b>Lv ${i+1}</b>${n?n+' zikir':'Mulai'}<br><small>${WMAP[levelWorld(cfg.world,i+1)].name}</small></div>`).join('');
   setWorld(cfg.world);
 }
 $('setup').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.z){cfg.zikir=b.dataset.z}
   else if(b.dataset.m){cfg.mode=b.dataset.m}
-  else if(b.dataset.w){const w=WMAP[b.dataset.w],life=stats().life;if(life<w.unlock){toast(`Kumpulkan ${w.unlock-life} zikir lagi untuk membuka ${w.name}`);return}cfg.world=w.id;resetTrack('demo',Math.random()*999)}
+  else if(b.dataset.w){const w=WMAP[b.dataset.w],best=stats().best;if(best<w.unlock){toast(`Capai ${w.unlock} zikir dalam satu duduk untuk membuka ${w.name} (rekormu ${best})`);return}cfg.world=w.id;resetTrack('demo',Math.random()*999)}
   else if(b.dataset.t!=null){if(b.disabled)return;cfg.target=+b.dataset.t}
   else return;
   saveCfg();const sc=$('worldList').scrollLeft;renderSetup();$('worldList').scrollLeft=sc;
 });
 $('startBtn').addEventListener('click',()=>{ac();startGame()});
-$('quick').addEventListener('click',()=>{ac();if(stats().life<WMAP[cfg.world].unlock)cfg.world='lava';setWorld(cfg.world);startGame()});
+$('quick').addEventListener('click',()=>{ac();if(stats().best<WMAP[cfg.world].unlock)cfg.world='lava';setWorld(cfg.world);startGame()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 
 /* ---------- permainan ---------- */
@@ -719,7 +788,7 @@ function startGame(){
   const Pms=60000/cfg.bpm;
   G={cfg:{...cfg},stages,total:stages.reduce((a,s)=>a+s.n,0),count:0,score:0,combo:0,best:0,hearts:3,mistakes:0,perfect:0,good:0,
      id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),startTs:Date.now(),day:dayKey(),active:0,running:true,paused:false,finished:false,ended:false,
-     bd:{},lastTap:-1e9,introUntil:clock+1300,P:Pms,beat0:clock+1300+Pms,tickK:-1,lastBeat:-1,shownZ:null,halfWarned:false};
+     bd:{},level:1,trans:null,lastTap:-1e9,introUntil:clock+1300,P:Pms,beat0:clock+1300+Pms,tickK:-1,lastBeat:-1,shownZ:null,halfWarned:false};
   setWorld(G.cfg.world);resetTrack(G.cfg.mode==='petualang'?'petualang':'calm',Math.random()*999);
   $('hint').style.opacity=1;$('tapper').style.display='grid';
   show('game');updateHUD();feedback('Bismillah','gold');
@@ -727,7 +796,7 @@ function startGame(){
 const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2A5.2 5.2 0 0 1 12 6.3a5.2 5.2 0 0 1 9.6 5.5C19.5 16.4 12 21 12 21z"/></svg>';
 function updateHUD(){
   const done=G.finished,idx=Math.min(G.count,G.total-1),st=stageAt(idx),z=ZK[st.z];
-  if(G.shownZ!==st.z){G.shownZ=st.z;$('ar').textContent=z.ar;$('ar').classList.toggle('long',z.ar.length>40);$('la').textContent=z.la;$('mean').textContent=G.cfg.mean?z.mean:''}
+  if(G.shownZ!==st.z){G.shownZ=st.z;$('ar').textContent=z.ar;const L=z.ar.replace(/[\u064B-\u065F\u0670]/g,'').length;$('ar').classList.toggle('long',L>40);$('ar').classList.toggle('mid',L>18&&L<=40);$('la').textContent=z.la;$('mean').textContent=G.cfg.mean?z.mean:''}
   const bada=G.stages.length>1,inf=G.total===Infinity;
   const inStage=done?st.n:G.count-st.start;
   $('count').textContent=bada?inStage:G.count;
@@ -737,6 +806,7 @@ function updateHUD(){
   $('score').textContent=G.score.toLocaleString('id-ID');
   const mult=1+Math.min(G.combo,40)/20;
   $('combo').textContent=G.cfg.mode==='santai'?'':G.combo>1?`Kombo ${G.combo} · x${mult.toFixed(1)}`:'';
+  $('lvChip').textContent=G.level<LV.length?`Level ${G.level} · ${G.count}/${LV[G.level]}`:`Level ${G.level} · tertinggi`;
   $('hearts').innerHTML=G.cfg.mode==='petualang'?[0,1,2].map(k=>`<span class="${k<G.hearts?'on':'off'}">${HEART}</span>`).join(''):'';
 }
 let fbT=0;
@@ -776,7 +846,8 @@ function zikir(){
     const stNow=stageAt(G.count),changed=G.stages.length>1&&stNow.z!==st.z;
     fb=[changed?`${ZK[st.z].name} selesai · lanjut ${ZK[stNow.z].name}`:`Gerbang ${next.i} terlewati`,'sky']}
   const mult=1+Math.min(G.combo,40)/20,half=mode==='petualang'&&G.hearts===0?.5:1;
-  G.score+=Math.round(gain*mult*half);
+  G.score+=Math.round(gain*mult*half*(1+(G.level-1)*.25));
+  const nlv=levelOf(G.count);if(nlv>G.level)levelUp(nlv);
   if(fb&&!bad)feedback(fb[0],fb[1]);
   if(G.count>=3)$('hint').style.opacity=0;
   const c=$('count');c.classList.add('pop');setTimeout(()=>c.classList.remove('pop'),90);
@@ -786,18 +857,28 @@ function zikir(){
     setTimeout(()=>endSession(true),1900);return}
   updateHUD();
 }
+function levelUp(lv){
+  G.level=lv;const to=levelWorld(G.cfg.world,lv);G.trans={t0:clock,to,swapped:false};
+  const bonus=250*lv;G.score+=bonus;if(G.cfg.mode==='petualang'){G.hearts=3;G.halfWarned=false}
+  sfx('level');vib([40,60,40,60,90]);
+  $('lvN').textContent=`Level ${lv}`;$('lvW').textContent=WMAP[to].name;
+  $('lvR').textContent=`${G.count} zikir dalam satu duduk · bonus +${bonus}${G.cfg.mode==='petualang'?' · perisai penuh':''} · ${lv<LV.length?`level berikutnya di ${LV[lv]}`:'level tertinggi, MasyaAllah!'}`;
+  const el=$('lvlup');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  setTimeout(()=>{$('fb').className='fb'},0);
+  for(let k=0;k<5;k++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.25+Math.random()*.35),k%2?'#fff3c0':'#ffd27a',30,4),300+k*180);
+}
 function accOf(){if(!G.count)return 1;if(G.cfg.mode==='ritme')return(G.perfect+G.good*.75)/G.count;if(G.cfg.mode==='petualang')return Math.max(0,(G.count-G.mistakes)/G.count);return 1}
 function gradeOf(acc,done){let g=acc>=.95?'S':acc>=.85?'A':acc>=.7?'B':acc>=.5?'C':'D';if(!done&&(g==='S'||g==='A'))g='B';return g}
 function record(done){
   const acc=accOf(),fin=G.total!==Infinity;const completed=done||!fin;
-  const r={id:G.id,ts:G.startTs,day:G.day,z:G.cfg.zikir,mode:G.cfg.mode,world:G.cfg.world,count:G.count,target:fin?G.total:0,dur:Math.round(G.active),score:G.score,acc:Math.round(acc*1000)/1000,best:G.best,grade:gradeOf(acc,completed),done:completed,bd:{...G.bd}};
+  const r={id:G.id,ts:G.startTs,day:G.day,z:G.cfg.zikir,mode:G.cfg.mode,world:G.cfg.world,count:G.count,target:fin?G.total:0,dur:Math.round(G.active),score:G.score,acc:Math.round(acc*1000)/1000,best:G.best,grade:gradeOf(acc,completed),done:completed,lv:G.level,bd:{...G.bd}};
   const i=DB.sessions.findIndex(s=>s.id===r.id);if(i>=0)DB.sessions[i]=r;else DB.sessions.push(r);
   if(DB.sessions.length>1000)DB.sessions.splice(0,DB.sessions.length-1000);persist();return r;
 }
 function endSession(done){
   if(!G||G.ended)return;G.ended=true;G.running=false;$('pause').classList.remove('on');
-  if(!G.count){G=null;resetTrack('demo',Math.random()*999);show('home');return}
-  const r=record(done);G=null;resetTrack('demo',Math.random()*999);renderResult(r);show('result');
+  if(!G.count){G=null;setWorld(cfg.world);resetTrack('demo',Math.random()*999);show('home');return}
+  const r=record(done);G=null;setWorld(cfg.world);resetTrack('demo',Math.random()*999);renderResult(r);show('result');syncMe();
 }
 function pause(){if(!G||!G.running||G.finished||G.paused)return;G.paused=true;$('pauseInfo').textContent=`${G.count} zikir · ${fmtDur(G.active)} · skor ${G.score.toLocaleString('id-ID')}`;$('pause').classList.add('on');if(G.count)record(false)}
 function resume(){if(!G)return;G.paused=false;$('pause').classList.remove('on');lastFrame=performance.now()}
@@ -805,7 +886,7 @@ $('pauseBtn').addEventListener('pointerdown',e=>{e.stopPropagation()});
 $('pauseBtn').addEventListener('click',e=>{e.stopPropagation();pause()});
 $('resumeBtn').addEventListener('click',resume);
 $('finishBtn').addEventListener('click',()=>endSession(false));
-$('quitBtn').addEventListener('click',()=>{if(G&&G.count){record(false);toast(`${G.count} zikir tersimpan di laporan hari ini`)}if(G){G.ended=true;G.running=false}G=null;$('pause').classList.remove('on');resetTrack('demo',Math.random()*999);show('home')});
+$('quitBtn').addEventListener('click',()=>{if(G&&G.count){record(false);toast(`${G.count} zikir tersimpan di laporan hari ini`)}if(G){G.ended=true;G.running=false}G=null;$('pause').classList.remove('on');setWorld(cfg.world);resetTrack('demo',Math.random()*999);show('home');syncMe()});
 $('game').addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button'))return;e.preventDefault();zikir()});
 addEventListener('keydown',e=>{
   if(!G||!G.running)return;
@@ -823,6 +904,8 @@ function bdBars(bd){const max=Math.max(1,...ZKEYS.map(k=>bd[k]||0));const rows=Z
 function renderResult(r){
   const S=stats(),sr=sessionRank(r),dr=dayRank(S),rk=rankOf(S.tCount),next=RANKS[rk+1];
   const spm=r.dur>0?Math.round(r.count/(r.dur/60000)):0;
+  const lv=r.lv||1,prevBest=DB.sessions.reduce((a,s)=>s.id===r.id?a:Math.max(a,s.count),0),isRec=r.count>prevBest&&DB.sessions.length>1;
+  const opened=WORLDS.filter(w=>w.unlock>prevBest&&w.unlock<=r.count).map(w=>w.name);
   $('resBox').innerHTML=`
    <div class="grade g-${r.grade}">${r.grade}</div>
    <h2>${TITLES[r.grade]}</h2>
@@ -835,6 +918,7 @@ function renderResult(r){
     <div class="stat"><b>${r.best}</b><span>kombo terbaik</span></div>
     <div class="stat"><b>${spm}</b><span>zikir/menit</span></div>
    </div>
+   <div class="card rankbox"><span class="pos">Lv${lv}</span><div><b>${esc(WMAP[levelWorld(r.world,lv)].name)}${isRec?'<span class="new">Rekor satu duduk</span>':''}</b><p class="mute" style="font-size:14px">${lv<LV.length?`${LV[lv]-r.count} zikir lagi menuju Level ${lv+1} dalam satu duduk.`:'Level tertinggi tercapai!'} Rekor satu dudukmu: ${S.best} zikir.${opened.length?` Dunia baru terbuka: ${esc(opened.join(', '))}.`:''}</p></div></div>
    <div class="card rankbox"><span class="pos">#${sr.pos}</span><div><b>Peringkat sesi${sr.pos===1&&sr.n>1?'<span class="new">Rekor baru</span>':''}</b><p class="mute" style="font-size:14px">Dari ${sr.n} sesi yang pernah kamu mainkan, diurutkan dari skor.</p></div></div>
    <div class="card" style="display:grid;gap:10px">
     <div class="today">${ring(S.tCount/cfg.daily,S.tCount)}<div><p class="lbl">Laporan hari ini · ${esc(fmtDay(S.today))}</p><p><span class="badge">${RANKS[rk].name}</span><span class="streak">${S.streak} hari beruntun</span></p>
@@ -843,6 +927,7 @@ function renderResult(r){
    </div>
    <button class="btn big" id="againBtn">Main lagi</button>
    <div class="row2"><button class="btn" data-go="report">Laporan lengkap</button><button class="btn" id="copyRes">Salin laporan</button></div>
+   <button class="btn" data-go="family">Lihat peringkat keluarga</button>
    <button class="btn ghost" data-go="home">Menu utama</button>`;
   $('againBtn').onclick=()=>{ac();startGame()};
   $('copyRes').onclick=copyReport;
@@ -873,7 +958,8 @@ function renderReport(){
    <p class="mute">${best[1]?`Hari terbaik minggu ini: ${esc(fmtDay(best[0]))} dengan ${best[1]} zikir.`:'Belum ada catatan minggu ini.'} Total sepanjang waktu: ${S.life} zikir.</p>`;
   const top=[...DB.sessions].sort((a,b)=>b.score-a.score).slice(0,10);
   const tdays=Object.entries(S.days).sort((a,b)=>b[1]-a[1]).slice(0,7);
-  $('p-rank').innerHTML=`<h3 style="margin-top:0">Tangga peringkat harian</h3><div class="ladder">${RANKS.map((r,i)=>`<div class="rung ${i===rk?'cur':i<rk?'got':''}"><span>${r.name}</span><span>${r.min}+ zikir</span></div>`).slice().reverse().join('')}</div>
+  $('p-rank').innerHTML=`<div class="kpis"><div class="stat"><b>${S.best}</b><span>rekor satu kali duduk</span></div><div class="stat"><b>Level ${levelOf(S.best)}</b><span>level tertinggi</span></div></div>
+   <h3>Tangga peringkat harian</h3><div class="ladder">${RANKS.map((r,i)=>`<div class="rung ${i===rk?'cur':i<rk?'got':''}"><span>${r.name}</span><span>${r.min}+ zikir</span></div>`).slice().reverse().join('')}</div>
    <h3>10 sesi terbaik (skor)</h3><div class="list">${top.length?top.map((s,i)=>sessRow(s,i+1,s.day===S.today)).join(''):'<p class="empty">Belum ada sesi.</p>'}</div>
    <h3>Hari terbaik (jumlah zikir)</h3><div class="list">${tdays.length?tdays.map(([k,n],i)=>`<div class="li ${k===S.today?'me':''}"><span class="no">${i+1}</span><div><b>${esc(fmtDay(k))}</b><div class="m">${RANKS[rankOf(n)].name}</div></div><span class="v">${n}</span></div>`).join(''):'<p class="empty">Belum ada catatan.</p>'}</div>`;
   const hist=[...DB.sessions].reverse().slice(0,40);
@@ -895,12 +981,99 @@ function renderSettings(){
 $('settings').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.d)cfg.daily=+b.dataset.d;else if(b.dataset.b)cfg.bpm=+b.dataset.b;else if(b.dataset.k)cfg[b.dataset.k]=!cfg[b.dataset.k];else return;
   saveCfg();renderSettings();if(b.dataset.k==='sound'&&cfg.sound){ac();sfx('orb')}});
-$('nameIn').addEventListener('input',e=>{cfg.name=e.target.value.trim().slice(0,24);saveCfg()});
+let nameT=0;
+$('nameIn').addEventListener('input',e=>{cfg.name=e.target.value.trim().slice(0,24);saveCfg();clearTimeout(nameT);nameT=setTimeout(syncMe,1500)});
+
+/* ---------- peringkat keluarga (online) ---------- */
+let ODB=null,myId=null,players={};
+const fam={state:'loading',tab:'today',canWrite:null,writing:false,again:false,timer:0,last:'',err:''};
+const num=v=>Math.max(0,Math.min(1e7,Math.floor(Number(v)||0)));
+const isRecent=k=>{if(!/^\d{4}-\d\d-\d\d$/.test(k))return false;const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-6);return fromKey(k)>=d&&k<=dayKey()};
+function onlineInit(){
+  const use=window.claude&&window.claude.use;
+  if(typeof use!=='function'){fam.state='off';return}
+  fam.timer=setTimeout(()=>{if(fam.state==='loading'){fam.state='slow';renderFamily()}},10000);
+  Promise.all([window.claude.use('db'),window.claude.use('user')]).then(async([db,user])=>{
+    if(!db){clearTimeout(fam.timer);fam.state='off';renderFamily();return}
+    ODB=db;
+    try{myId=user?await user.id():null}catch(e){}
+    try{const c=user?await user.can('data.write'):null;if(c===false)fam.canWrite=false}catch(e){}
+    db.collection('players').onSnapshot(snap=>{
+      const p={};snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v==='object')p[d.id]=v});players=p;
+      if(!snap.metadata.fromCache){clearTimeout(fam.timer);fam.state='on'}else if(fam.state==='loading')fam.state='cache';
+      renderFamily();if(!snap.metadata.fromCache)syncMe();
+    },()=>{clearTimeout(fam.timer);fam.state='err';renderFamily()});
+  }).catch(()=>{clearTimeout(fam.timer);fam.state='off';renderFamily()});
+}
+function mySummary(){
+  const S=stats(),d7={};
+  for(let k=0;k<7;k++){const d=new Date();d.setDate(d.getDate()-k);const key=dayKey(d);if(S.days[key])d7[key]=S.days[key]}
+  return {nick:cfg.name,day:S.today,today:S.tCount,best:S.best,bestLv:levelOf(S.best),total:S.life,streak:S.streak,d7};
+}
+async function syncMe(){
+  if(!ODB||!myId||!cfg.name||fam.canWrite===false||fam.state!=='on')return;
+  if(fam.writing){fam.again=true;return}
+  const me=mySummary(),old=players[myId]||{};
+  if(old.day===me.day){me.today=Math.max(me.today,num(old.today));me.streak=Math.max(me.streak,num(old.streak))}
+  me.best=Math.max(me.best,num(old.best));me.bestLv=levelOf(me.best);me.total=Math.max(me.total,num(old.total));
+  if(old.d7&&typeof old.d7==='object')for(const k in old.d7)if(isRecent(k))me.d7[k]=Math.max(me.d7[k]||0,num(old.d7[k]));
+  const key=JSON.stringify(me),oldKey=JSON.stringify({nick:old.nick,day:old.day,today:old.today,best:old.best,bestLv:old.bestLv,total:old.total,streak:old.streak,d7:old.d7});
+  if(key===oldKey||key===fam.last)return;
+  fam.writing=true;
+  try{await ODB.doc('players/'+myId).set({...me,updated:Date.now()});fam.last=key;fam.err=''}
+  catch(e){if(e&&(e.code==='invalid_argument'||e.code==='not_granted'))fam.canWrite=false;else fam.err='Skor belum tersimpan ke papan peringkat, akan dicoba lagi.'}
+  fam.writing=false;renderFamily();
+  if(fam.again){fam.again=false;syncMe()}
+}
+const FT={today:'zikir hari ini',best:'zikir satu duduk',week:'zikir 7 hari',total:'zikir total',streak:'hari beruntun'};
+function famVal(p,tab,today){
+  if(tab==='today')return p.day===today?num(p.today):0;
+  if(tab==='best')return num(p.best);
+  if(tab==='total')return num(p.total);
+  if(tab==='streak'){const y=new Date();y.setDate(y.getDate()-1);return p.day===today||p.day===dayKey(y)?num(p.streak):0}
+  let s=0;if(p.d7&&typeof p.d7==='object')for(const k in p.d7)if(isRecent(k))s+=num(p.d7[k]);return s;
+}
+function famRows(tab){
+  const today=dayKey();
+  return Object.entries(players).filter(([,p])=>typeof p.nick==='string'&&p.nick.trim()).map(([id,p])=>({id,nick:p.nick.trim().slice(0,24),v:famVal(p,tab,today)})).sort((a,b)=>b.v-a.v||a.nick.localeCompare(b.nick));
+}
+function famSub(tab,v){return tab==='today'?RANKS[rankOf(v)].name:tab==='best'?`Level ${levelOf(v)} · ${WMAP[levelWorld('lava',levelOf(v))].name}`:''}
+function renderFamily(){
+  if(!$('family').classList.contains('on'))return;
+  $('famJoinBox').style.display=cfg.name?'none':'grid';
+  const n=Object.keys(players).length;
+  const st={loading:'Menghubungkan ke papan peringkat…',cache:'Memuat data terbaru…',slow:'Papan peringkat belum bisa dijangkau. Data yang tampil mungkin belum terbaru.',
+    off:'Peringkat online aktif saat game dibuka lewat link claude.ai dan kamu sudah masuk ke akun Claude. Sementara itu, bagikan skor lewat tombol salin di bawah.',
+    err:'Papan peringkat tidak bisa dimuat sekarang. Coba buka lagi nanti.'}[fam.state];
+  let msg=st||'';
+  if(fam.state==='on'){
+    if(fam.canWrite===false)msg='Kamu bisa melihat peringkat, tapi skormu belum bisa tercatat. Minta pemilik game mengundangmu lewat email sebagai Editor.';
+    else if(!myId)msg='Masuk ke akun Claude agar skormu ikut tercatat.';
+    else if(!cfg.name)msg=`${n} anggota sudah tercatat. Isi nama untuk ikut.`;
+    else msg=fam.err||`Tersambung · ${n} anggota keluarga · skor tercatat otomatis setiap selesai main`;
+  }
+  $('famStatus').textContent=msg;
+  qa('#famTabs .tab').forEach(t=>t.classList.toggle('sel',t.dataset.ft===fam.tab));
+  const rows=famRows(fam.tab);
+  $('famList').innerHTML=rows.length?rows.map((r,i)=>`<div class="li ${r.id===myId?'me':''}"><span class="no">${i+1}</span><div><b>${esc(r.nick)}${r.id===myId?' (kamu)':''}</b><div class="m">${esc(famSub(fam.tab,r.v))}</div></div><span class="v">${r.v}</span></div>`).join('')+`<p class="mute" style="font-size:13px;text-align:right">Satuan: ${FT[fam.tab]}</p>`
+    :`<p class="empty">${fam.state==='on'||fam.state==='cache'?'Belum ada yang tercatat. Jadilah yang pertama!':''}</p>`;
+}
+$('famTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;fam.tab=b.dataset.ft;renderFamily()});
+$('famJoinBtn').addEventListener('click',()=>{const v=$('famName').value.trim().slice(0,24);if(!v){toast('Isi nama panggilan dulu');$('famName').focus();return}cfg.name=v;saveCfg();renderFamily();syncMe();toast(`Bismillah, ${v} bergabung`)});
+$('famCopy').addEventListener('click',async()=>{
+  const lines=[`Peringkat Zikir Keluarga`,fmtDay(dayKey()),''];
+  const online=Object.keys(players).length>0;
+  if(online){for(const t of['today','best','week']){const rows=famRows(t).filter(r=>r.v>0);lines.push(t==='today'?'Hari ini:':t==='best'?'Rekor satu kali duduk:':'7 hari terakhir:');lines.push(...(rows.length?rows.map((r,i)=>`${i+1}. ${r.nick} — ${r.v} zikir${t==='best'?` (Level ${levelOf(r.v)})`:''}`):['(belum ada)']),'')}}
+  else{const S=stats();lines.push(`${cfg.name||'Saya'}: ${S.tCount} zikir hari ini · rekor satu duduk ${S.best} (Level ${levelOf(S.best)}) · ${S.streak} hari beruntun`,'')}
+  lines.push('Ayo ikut berzikir di Langkah Zikir!');
+  const txt=lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Peringkat tersalin, tinggal tempel di grup')}catch(e){$('copyBox').value=txt;$('copySheet').classList.add('on');setTimeout(()=>$('copyBox').select(),50)}
+});
 
 /* ---------- mulai ---------- */
 const boot=d=>{
   if(d&&d.cfg)Object.assign(cfg,d.cfg);
-  setWorld(cfg.world);resetTrack('demo',Math.random()*999);renderHome();
+  setWorld(cfg.world);resetTrack('demo',Math.random()*999);renderHome();onlineInit();
   requestAnimationFrame(t=>{lastFrame=t;frame(t)});
 };
 try{window.claude?.hot?.snapshot?.(()=>({cfg:{...cfg}}))}catch(e){}
