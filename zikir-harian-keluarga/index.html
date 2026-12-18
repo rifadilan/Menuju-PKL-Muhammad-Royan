@@ -162,6 +162,7 @@ h3{font-size:16px;font-weight:600;margin:18px 0 8px;color:#ffe7c4}
 .set{display:grid;gap:10px}
 .field{display:grid;gap:6px}
 .field input[type=text],#famName{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:14px;min-height:48px;padding:10px 14px}
+.tg small.sub{display:block;font-size:12.5px;margin-top:2px;color:var(--mute)}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:56px}
 .sw2{width:52px;height:30px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;flex:none;transition:background .2s}
 .sw2::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
@@ -396,6 +397,8 @@ input[type=range]{width:100%;height:32px;accent-color:#f5c76b;margin:0}
     <div class="rg"><div class="h"><span>Musik latar</span><b id="v-musVol"></b></div><input type="range" id="r-musVol" min="0" max="100" step="5" aria-label="Volume musik latar"></div>
     <div class="tg"><span>Efek suara</span><button class="sw2" role="switch" data-k="sound" aria-label="Efek suara"></button></div>
     <div class="tg"><span>Musik latar</span><button class="sw2" role="switch" data-k="music" aria-label="Musik latar"></button></div>
+    <div class="field"><span>Pilihan musik latar</span><div class="chips" id="trackList"></div></div>
+    <div class="tg"><span>Pelankan musik saat berzikir<small class="sub">Musik turun otomatis ketika bermain, supaya tetap fokus</small></span><button class="sw2" role="switch" data-k="focusMus" aria-label="Pelankan musik saat berzikir"></button></div>
     <div class="tg"><span>Detak metronom di mode Ritme</span><button class="sw2" role="switch" data-k="tick" aria-label="Detak metronom"></button></div>
     <button class="btn" id="testSnd">Coba suara</button>
     <p class="grp">Tokoh</p>
@@ -498,7 +501,7 @@ const KEY='langkahZikir.v1';
 let DB={sessions:[],settings:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.sessions))DB=s}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
-const cfg=Object.assign({zikir:'istighfar',mode:'ritme',world:'lava',target:33,name:'',daily:300,sound:true,vib:true,bpm:60,mean:true,vol:80,sfxVol:80,music:true,musVol:35,tick:true,gfx:'halus',gender:'',char:''},DB.settings||{});
+const cfg=Object.assign({zikir:'istighfar',mode:'ritme',world:'lava',target:33,name:'',daily:300,sound:true,vib:true,bpm:60,mean:true,vol:80,sfxVol:80,music:true,musVol:35,track:'auto',focusMus:true,tick:true,gfx:'halus',gender:'',char:''},DB.settings||{});
 const saveCfg=()=>{DB.settings=cfg;persist()};
 if(typeof DB.coins!=='number'){DB.coins=DB.sessions.reduce((a,x)=>a+(x.count||0),0);DB.owned=DB.owned||[]}
 const COIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#f5c76b"/></svg>';
@@ -541,12 +544,27 @@ function stats(){
 
 /* ---------- audio & getar ---------- */
 let AC=null,MG=null,SG=null,MUG=null,musicT=0,nextChord=0,chordI=0;
-function applyVol(){if(!AC)return;const t=AC.currentTime;MG.gain.setTargetAtTime(cfg.vol/100,t,.05);SG.gain.setTargetAtTime(cfg.sound?cfg.sfxVol/100:0,t,.05);MUG.gain.setTargetAtTime(cfg.music?cfg.musVol/100:0,t,.4)}
+function applyVol(){if(!AC)return;const t=AC.currentTime;MG.gain.setTargetAtTime(cfg.vol/100,t,.05);SG.gain.setTargetAtTime(cfg.sound?cfg.sfxVol/100:0,t,.05);MUG.gain.setTargetAtTime(cfg.music?cfg.musVol/100*focusMul():0,t,.6);syncTrack()}
+function focusMul(){return cfg.focusMus&&cur==='game'&&G&&G.running&&!G.paused&&!G.finished?.55:1}
+/* musik instrumen: dua elemen audio bergantian, lewat WebAudio supaya ikut slider volume */
+const TRACKS=[{id:'i1',src:'musik/instrumen-1.mp3',name:'Instrumen 1'},{id:'i2',src:'musik/instrumen-2.mp3',name:'Instrumen 2'}];
+const MUS={els:[],gains:[],on:-1,idx:0,ok:true};
+function musEl(k){if(MUS.els[k])return MUS.els[k];const a=new Audio();a.preload='none';a.crossOrigin='anonymous';const g=AC.createGain();g.gain.value=0;try{AC.createMediaElementSource(a).connect(g);g.connect(MUG)}catch(e){MUS.ok=false}
+  a.addEventListener('timeupdate',()=>{if(MUS.on===k&&a.duration&&a.duration-a.currentTime<3.5&&!a._next){a._next=1;nextTrack()}});
+  a.addEventListener('error',()=>{if(MUS.on===k){MUS.ok=false;syncTrack()}});MUS.els[k]=a;MUS.gains[k]=g;return a}
+function playOn(k,src){const a=musEl(k),g=MUS.gains[k],t=AC.currentTime;if(!a.src.endsWith(src))a.src=src;a.currentTime=0;a._next=0;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+2.5);a.play().catch(()=>{});MUS.on=k}
+function fadeOut(k){const a=MUS.els[k],g=MUS.gains[k];if(!a)return;const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+2.5);clearTimeout(a._st);a._st=setTimeout(()=>{if(MUS.on!==k)a.pause()},2700)}
+function pickSrc(){const tr=cfg.track;if(tr==='i1')return TRACKS[0].src;if(tr==='i2')return TRACKS[1].src;return TRACKS[MUS.idx++%TRACKS.length].src}
+function nextTrack(){if(!AC)return;const old=MUS.on,k=old===0?1:0;fadeOut(old);playOn(k,pickSrc())}
+function wantInstr(){return !!AC&&MUS.ok&&cfg.music&&cfg.musVol>0&&cfg.track!=='ambient'&&!document.hidden}
+function syncTrack(){if(!AC)return;if(wantInstr()){const a=MUS.els[MUS.on];if(MUS.on<0){playOn(0,pickSrc());return}
+  const want=cfg.track==='i1'?TRACKS[0].src:cfg.track==='i2'?TRACKS[1].src:null;if(want&&!a.src.endsWith(want)){nextTrack();return}if(a.paused){a.play().catch(()=>{});const g=MUS.gains[MUS.on],t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(1,t+1.5)}}
+  else if(MUS.on>=0){fadeOut(0);fadeOut(1);if(document.hidden)MUS.els.forEach(a=>a&&a.pause());MUS.on=-1}}
 const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();SG=AC.createGain();MUG=AC.createGain();SG.connect(MG);MUG.connect(MG);MG.connect(AC.destination);applyVol()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});startMusic();return AC};
 function tone(f,d,type,v,delay=0){const a=AC,t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(SG);o.start(t);o.stop(t+d+.05)}
 const CHORDS=[[146.83,220,293.66,349.23],[130.81,196,261.63,329.63],[116.54,174.61,233.08,293.66],[130.81,196,261.63,392]];
 function padNote(f,t0,d,v){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=900;o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*1.003;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+2.5);g.gain.setValueAtTime(v,t0+d-2.5);g.gain.linearRampToValueAtTime(0,t0+d+1.5);o.connect(fl);o2.connect(fl);fl.connect(g).connect(MUG);o.start(t0);o2.start(t0);o.stop(t0+d+1.6);o2.stop(t0+d+1.6)}
-function startMusic(){if(!AC||musicT)return;nextChord=AC.currentTime+.3;musicT=setInterval(()=>{if(!AC||AC.state!=='running')return;if(!cfg.music||!cfg.musVol){nextChord=AC.currentTime+.3;return}
+function startMusic(){if(!AC||musicT)return;nextChord=AC.currentTime+.3;musicT=setInterval(()=>{if(!AC||AC.state!=='running')return;if(!cfg.music||!cfg.musVol||(cfg.track!=='ambient'&&MUS.ok)){nextChord=AC.currentTime+.3;return}
   while(nextChord<AC.currentTime+1){const ch=CHORDS[chordI++%CHORDS.length],t0=Math.max(nextChord,AC.currentTime+.05);ch.forEach((f,i)=>padNote(f,t0,8,.05-i*.007));if(chordI%2)padNote(ch[2]*2,t0+2+Math.random()*2,3,.012);nextChord=t0+7}},400)}
 const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,880,783.99,659.25,587.33];
 function sfx(n){
@@ -885,9 +903,10 @@ function update(dt,now){
   ambient(dt);
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life+=dt;q.x+=q.vx*dt/16;q.y+=q.vy*dt/16;q.vy+=q.g*dt/16;if(q.life>q.max)parts.splice(i,1)}
 }
-let lastFrame=performance.now();
+let lastFrame=performance.now(),lastFocus=1;
 function frame(now){
   const dt=Math.min(50,now-lastFrame);lastFrame=now;
+  if(AC){const fm=focusMul();if(fm!==lastFocus){lastFocus=fm;applyVol()}}
   update(dt,now);draw(clock);
   requestAnimationFrame(frame);
 }
@@ -901,7 +920,7 @@ function show(id){
   cur=id;
   SCREENS.forEach(s=>$(s).classList.toggle('on',s===id));
   if(id==='home')renderHome();if(id==='setup')renderSetup();if(id==='report')renderReport();if(id==='settings')renderSettings();if(id==='family')renderFamily();if(id==='shop')renderShop();if(id==='welcome')renderWelcome();
-  const el=$(id);if(el)el.scrollTop=0;
+  const el=$(id);if(el)el.scrollTop=0;applyVol();
 }
 let toastT=0;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -1049,7 +1068,7 @@ function endSession(done){
   const r=record(done);G=null;setWorld(cfg.world);resetTrack('demo',Math.random()*999);renderResult(r);show('result');syncMe();
 }
 function pause(){if(!G||!G.running||G.finished||G.paused)return;G.paused=true;$('pauseInfo').textContent=`${G.count} zikir · ${fmtDur(G.active)} · skor ${G.score.toLocaleString('id-ID')}`;$('pause').classList.add('on');if(G.count)record(false)}
-function resume(){if(!G)return;G.paused=false;$('pause').classList.remove('on');lastFrame=performance.now()}
+function resume(){if(!G)return;G.paused=false;$('pause').classList.remove('on');lastFrame=performance.now();applyVol()}
 $('pauseBtn').addEventListener('pointerdown',e=>{e.stopPropagation()});
 $('pauseBtn').addEventListener('click',e=>{e.stopPropagation();pause()});
 $('resumeBtn').addEventListener('click',resume);
@@ -1061,7 +1080,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'||e.code==='Enter'||e.code==='ArrowUp'){if(G.paused){if(e.code!=='Space')return;e.preventDefault();resume();return}e.preventDefault();if(!e.repeat)zikir()}
   else if(e.code==='Escape'||e.code==='KeyP'){G.paused?resume():pause()}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(AC){MUS.els.forEach(a=>a&&a.pause());MUS.on=-1;AC.suspend().catch(()=>{})}}else if(AC)AC.resume().then(()=>applyVol()).catch(()=>{})});
 addEventListener('pointerdown',()=>ac(),{once:true,capture:true});
 addEventListener('pagehide',()=>{if(G&&G.running&&G.count)record(false)});
 
@@ -1150,6 +1169,7 @@ function renderSettings(){
   $('genderList').innerHTML=[['L','Laki-laki'],['P','Perempuan']].map(([g,l])=>`<button class="chip ${cfg.gender===g?'sel':''}" data-gender="${g}">${l}</button>`).join('');
   $('dailyList').innerHTML=[100,300,500,1000].map(n=>`<button class="chip ${cfg.daily===n?'sel':''}" data-d="${n}">${n}</button>`).join('');
   $('bpmList').innerHTML=[[40,'Pelan'],[60,'Sedang'],[80,'Cepat']].map(([n,l])=>`<button class="chip ${cfg.bpm===n?'sel':''}" data-b="${n}">${l} · ${n}/menit</button>`).join('');
+  $('trackList').innerHTML=[['auto','Bergantian'],['i1','Instrumen 1'],['i2','Instrumen 2'],['ambient','Suasana lembut']].map(([n,l])=>`<button class="chip ${cfg.track===n?'sel':''}" data-tr="${n}">${l}</button>`).join('');
   $('gfxList').innerHTML=[['halus','Halus'],['hemat','Hemat baterai']].map(([n,l])=>`<button class="chip ${cfg.gfx===n?'sel':''}" data-gfx="${n}">${l}</button>`).join('');
   qa('#settings .sw2').forEach(x=>x.setAttribute('aria-checked',String(!!cfg[x.dataset.k])));
   const ch=curChar();drawPreview($('setCharCv'),ch);$('setCharName').textContent=ch.name;
@@ -1158,6 +1178,7 @@ $('settings').addEventListener('click',e=>{const b=e.target.closest('button');if
   if(b.id==='testSnd'){ac();sfx('gate');return}
   if(b.dataset.d)cfg.daily=+b.dataset.d;else if(b.dataset.b)cfg.bpm=+b.dataset.b;
   else if(b.dataset.gfx){cfg.gfx=b.dataset.gfx;resize()}
+  else if(b.dataset.tr){cfg.track=b.dataset.tr;if(!cfg.music)cfg.music=true;MUS.ok=true;ac();applyVol()}
   else if(b.dataset.gender)setGender(b.dataset.gender);
   else if(b.dataset.k){cfg[b.dataset.k]=!cfg[b.dataset.k];ac();applyVol()}
   else return;
